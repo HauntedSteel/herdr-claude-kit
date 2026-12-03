@@ -1,0 +1,49 @@
+#!/bin/bash
+# kit-start <role>: start one team agent in its own Herdr tab, safely.
+# Refuses unless the role name matches in all three places (.claude/roles.json, the role file's
+# name and its name: line) and is lowercase-with-dashes, max 32 characters, and (when roles.json
+# has a "prefix") starts with that prefix and a dash. Refuses if a terminal
+# with that name is already running (Herdr names are shared across ALL projects). Then starts the
+# agent and waits up to 2 minutes for its 'ready' line in claude-kit/STATUS.md, then up to 30 s
+# more until it has finished that first turn (the ready line comes mid-turn, and kit-task refuses
+# a working agent).
+source "$(dirname "$0")/kit-lib.sh"
+role="$1"; [ -n "$role" ] || die "usage: claude-kit/bin/kit-start <role>"
+[[ "$role" =~ ^[a-z0-9-]{1,32}$ ]] || die "'$role' must be lowercase-with-dashes, max 32 characters."
+f=".claude/agents/$role.md"; [ -f "$f" ] || die "no role file $f."
+if [ -f .claude/roles.json ]; then   # project prefix (older projects without one are skipped)
+  prefix=$(python3 -c 'import json; print(json.load(open(".claude/roles.json")).get("prefix",""))' 2>/dev/null)
+  if [ -n "$prefix" ]; then
+    [[ "$prefix" =~ ^[a-z]{2,4}$ ]] || die "the \"prefix\" in .claude/roles.json must be 2-4 lowercase letters, e.g. \"ca\"."
+    [[ "$role" == "$prefix-"?* ]] || die "'$role' must start with '$prefix-' (this project's prefix). Herdr names are shared across projects."
+  fi
+fi
+grep -q "^name: $role\$" "$f" || die "$f's name: line isn't '$role'. The three names must match."
+left=$(grep -o -m1 -e '<role-name>' -e '<checker-name>' -e '· <role> ·' "$f")
+[ -z "$left" ] || die "$f still has a placeholder ($left). Fill it in with '$role' first."
+if [ -f .claude/roles.json ]; then   # (before the guard is set up there's no roles.json yet)
+  roles_ok
+  python3 -c 'import json,sys; sys.exit(0 if sys.argv[1] in json.load(open(".claude/roles.json"))["roles"] else 1)' "$role" \
+    || die "'$role' isn't a role in .claude/roles.json."
+fi
+case "$(term_info "$role")" in
+  gone) ;;
+  *" yes") die "$role is already running in this project. Use kit-task to give it work." ;;
+  *) die "a terminal named '$role' is running in ANOTHER project. Herdr names are shared; stop that one or rename this role." ;;
+esac
+before=$(status_count)
+prompt="You are the $role. Read CLAUDE.md, claude-kit/HANDOFF.md, your role file and sections 1, 3, 4 and 6 of claude-kit/WORKFLOW.md. Add a 'ready' line to claude-kit/STATUS.md with the shell command your role file gives, then wait for a task from the lead."
+hc run --bg --name "$role" --cwd "$PROJECT" --outlive-parent claude --agent "$role" "$prompt" >/dev/null \
+  || die "hc couldn't start $role."
+for i in $(seq 1 24); do
+  sleep 5
+  if status_since "$before" | grep -q "· $role · ready"; then
+    for j in $(seq 1 15); do
+      case "$(term_info "$role")" in working*) sleep 2 ;; *) echo "kit: $role is running and ready."; exit 0 ;; esac
+    done
+    echo "kit: $role is ready but still finishing its first turn. Give it a minute before kit-task."; exit 0
+  fi
+  [ "$(term_info "$role")" = gone ] && die "$role's terminal closed during start-up. Look at it with hc read $role."
+done
+echo "kit: $role started but hasn't written its 'ready' line after 2 minutes. Check it with: hc read $role"
+exit 3

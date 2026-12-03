@@ -1,0 +1,25 @@
+{
+  "_help": "Which files each role may change. Patterns: * matches anything (also across folders). Reading is never restricted. 'everyone' applies to all roles. An agent's own claude-kit/tasks/NNN-x.result.md is always allowed when the brief claude-kit/tasks/NNN-x.md says **Owner:** <role>. Example roles below: rename/replace them during planning. 'prefix' is this project's short name (2-4 lowercase letters, set during planning, e.g. \"ca\"): every role except the lead starts with it and a dash, e.g. ca-researcher, because Herdr names are shared across all projects. The role name must be identical in three places: this file, the role file's name (.claude/agents/<role>.md) and its 'name:' line (lowercase-with-dashes, max 32 characters). The lead owns all of working/. Give each maker its own folder inside it (e.g. working/drafts/*). 'agent_tools' lists the connectors (MCP tools) agents may use, e.g. \"mcp__<server>__*\" (the lead isn't limited). It starts empty: during planning the lead asks the user which research or browser tools the team needs and adds them. Everything else, such as the user's mail, calendar, drive or shop, is blocked for agents.",
+  "prefix": "xx",
+  "everyone": [
+    "claude-kit/STATUS.md",
+    "claude-kit/QUESTIONS.md"
+  ],
+  "roles": {
+    "lead": [
+      "CLAUDE.md",
+      ".gitignore",
+      ".claude/*",
+      "claude-kit/*",
+      "inbox/*",
+      "outbox/*",
+      "working/*",
+      ".playwright-mcp/*"
+    ],
+    "xx-maker": [
+      "working/drafts/*"
+    ],
+    "xx-checker": []
+  },
+  "agent_tools": []
+}

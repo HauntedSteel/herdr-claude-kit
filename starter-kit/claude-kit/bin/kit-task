@@ -1,0 +1,50 @@
+#!/bin/bash
+# kit-task <role> <task>: hand an agent its next task. <task> is the brief's name, e.g. 004-review.
+# Checks first: the brief exists, names the role as Owner and has Goal / Rules / Done when /
+# Report to; roles.json reads; the agent runs in THIS project and isn't busy or blocked.
+# Then clears the agent's chat (typed, not pasted), sends "new task: read claude-kit/tasks/<task>.md",
+# and waits for the agent's 'start:' line naming the task (its number is enough: 'start: 006-review'
+# counts for 006-review-missing-data). Rings again (twice at most) if an idle
+# agent didn't pick it up; never rings a working or blocked agent.
+source "$(dirname "$0")/kit-lib.sh"
+role="$1"; task="${2%.md}"; task="${task##*/}"
+[ -n "$role" ] && [ -n "$task" ] || die "usage: claude-kit/bin/kit-task <role> <task, e.g. 004-review>"
+brief="claude-kit/tasks/$task.md"; [ -f "$brief" ] || die "no brief $brief."
+grep -qE "\*\*Owner:\*\* $role([^a-z0-9-]|$)" "$brief" \
+  || die "$brief must contain the line '**Owner:** $role' (the hook needs it for the result file)."
+for part in "Goal" "Rules" "Done when" "Report to"; do
+  grep -qi "$part" "$brief" || die "$brief has no '$part' part. A brief needs Goal, Owner, Rules / limits, Done when and Report to."
+done
+roles_ok
+grep -oE '(~|/Users)/[^ `)"]+' "$brief" | grep -v "^$PROJECT" | head -3 | while read -r p; do
+  echo "kit: warning: the brief mentions $p, outside the project. Copy it in first (pre-flight check)." >&2; done
+info=$(term_info "$role")
+case "$info" in
+  gone) die "$role isn't running. Start it with: claude-kit/bin/kit-start $role" ;;
+  *" no") die "the terminal named '$role' belongs to ANOTHER project. Don't send it this task." ;;
+  blocked*) die "$role is blocked: a permission prompt is waiting. Read it with hc read $role and tell the user." ;;
+  working*) die "$role is still working. Wait for it (kit-wait) before sending a new task." ;;
+esac
+hc keys "$role" / c l e a r >/dev/null && hc keys "$role" enter >/dev/null || die "couldn't clear $role's chat."
+for i in $(seq 1 10); do sleep 2; case "$(term_info "$role")" in working*) ;; *) break ;; esac; done
+before=$(status_count); msg="new task: read claude-kit/tasks/$task.md"
+num="${task%%-*}"   # agents often shorten the name, so match on the task number when there is one
+if [[ "$num" =~ ^[0-9]+$ ]]; then started="start:(.*[^0-9])?$num-"; else started="start:.*$task"; fi
+for ring in 1 2 3; do
+  hc send "$role" "$msg" >/dev/null || die "hc refused to send (the terminal may be blocked). Read it with hc read $role."
+  sent=$SECONDS
+  while true; do
+    sleep 3
+    status_since "$before" | grep -qE "· $role · $started" && { echo "kit: $role picked up $task."; exit 0; }
+    case "$(term_info "$role")" in
+      blocked*) die "$role is blocked: a permission prompt is waiting. Read it with hc read $role and tell the user." ;;
+      gone) die "$role's terminal closed. Restart it with kit-start and say its session closed mid-task." ;;
+      working*) [ $((SECONDS - sent)) -ge 600 ] && break ;;   # busy for 10 min with no start line
+      *) [ $((SECONDS - sent)) -ge 60 ] && break ;;          # idle a minute with no start line: ring again
+    esac
+  done
+  case "$(term_info "$role")" in working*) break ;; esac   # never ring a working agent
+  [ "$ring" -lt 3 ] && echo "kit: no 'start:' line for $task yet; ringing $role again." >&2
+done
+echo "kit: $role never confirmed $task (no 'start:' line naming it). Check with hc read $role and tell the user."
+exit 3

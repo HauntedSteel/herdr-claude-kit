@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Sets up herdr-claude-kit on this computer. Safe to run again: it only adds what's missing.
+#   bash install.sh
+# What it does:
+#   1. Checks the programs the kit needs (it installs nothing itself).
+#   2. Adds one line to your shell's startup file so the `newproject` command works.
+#   3. Links the kit's skills into ~/.claude/skills (an existing skill with the same name is left alone).
+#   4. Makes local/guide-additions.md, your private additions (never uploaded).
+#   5. Turns on a check that stops `git push` if anything private is about to be uploaded.
+set -u
+KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+ok(){ printf '  ok    %s\n' "$*"; }
+note(){ printf '  note  %s\n' "$*"; }
+miss(){ printf '  MISSING  %s\n' "$*"; missing=1; }
+missing=0
+
+echo "1. Programs"
+command -v claude >/dev/null && ok "Claude Code" || miss "Claude Code: https://claude.com/claude-code"
+command -v hc >/dev/null && ok "Herdr (hc)" || miss "Herdr app with herdr-core (hc): https://herdr.dev"
+command -v python3 >/dev/null && ok "Python 3" || miss "Python 3 (the safety hook needs it)"
+command -v git >/dev/null && ok "git" || miss "git"
+command -v gh >/dev/null && ok "GitHub CLI (optional)" || note "GitHub CLI (gh) not found: optional, only the github-research skill needs it"
+
+echo "2. The newproject command"
+case "$(basename "${SHELL:-}")" in
+  zsh) rc="$HOME/.zshrc" ;;
+  bash) if [ "$(uname)" = Darwin ]; then rc="$HOME/.bash_profile"; else rc="$HOME/.bashrc"; fi ;;
+  *) rc="" ;;
+esac
+line="source \"$KIT/newproject.zsh\""
+if [ -z "$rc" ]; then
+  note "Unknown shell (${SHELL:-none}). Add this line to its startup file yourself: $line"
+elif grep -qF "$KIT/newproject.zsh" "$rc" 2>/dev/null || grep -qF "\$HOME${KIT#"$HOME"}/newproject.zsh" "$rc" 2>/dev/null; then
+  ok "already in $rc"
+else
+  printf '\n# newproject <name>: new project from herdr-claude-kit\n%s\n' "$line" >> "$rc"
+  ok "added to $rc (open a new terminal to use it)"
+fi
+
+echo "3. Skills"
+mkdir -p "$HOME/.claude/skills"
+for s in "$KIT"/skills/*/; do
+  s="${s%/}"; name="$(basename "$s")"; dest="$HOME/.claude/skills/$name"
+  if [ -L "$dest" ] && [ "$(cd "$dest" && pwd -P)" = "$(cd "$s" && pwd -P)" ]; then ok "$name (linked)"
+  elif [ -e "$dest" ] || [ -L "$dest" ]; then note "$name: you already have a skill with this name, left it alone"
+  else ln -s "$s" "$dest" && ok "$name (linked)"; fi
+done
+
+echo "4. Your private additions"
+mkdir -p "$KIT/local"
+if [ -f "$KIT/local/guide-additions.md" ]; then
+  ok "local/guide-additions.md exists"
+else
+  cat > "$KIT/local/guide-additions.md" <<'EOF'
+# Guide additions for this user (private: local/ is never uploaded)
+
+Read after GUIDE.md. Where they differ, this file wins. Fill in what applies, delete the rest.
+
+## How I work
+- (e.g. "I'm new to git, explain in plain words", "British spelling", "one question at a time")
+
+## Agent tools for every project (GUIDE.md Part 2b step 6)
+- (the connectors agents may use, e.g. "mcp__playwright__*")
+
+## Tools set up on this computer
+- (what each is for, and any rules, e.g. "Gmail: lead only, never send without asking")
+EOF
+  ok "made local/guide-additions.md: fill it in, or ask the projects manager to"
+fi
+
+echo "5. Upload guard"
+if [ -d "$KIT/.git" ]; then
+  hook="$KIT/.git/hooks/pre-push"
+  printf '#!/bin/sh\nexec bash "%s/scripts/check-public.sh"\n' "$KIT" > "$hook" && chmod +x "$hook" \
+    && ok "git push now runs scripts/check-public.sh first"
+else
+  note "not a git folder, skipped"
+fi
+
+echo
+if [ "$missing" = 1 ]; then echo "Install the missing programs above, then run this again."
+else echo "Done. Open a new terminal, then: newproject <name>. Start the projects manager with: cd \"$KIT\" && claude"; fi

@@ -1,0 +1,85 @@
+# herdr-claude-kit
+
+Run any project, coding or not, with a small team of Claude Code agents: a **lead** you talk
+to, and **makers** and **checkers** that each work in their own [Herdr](https://herdr.dev) tab,
+where you can watch them and talk to them. Plus a **projects manager** that keeps every
+project's rules in step and fixes how the teams work when something goes wrong.
+
+```
+your projects folder/
+├── herdr-claude-kit/     ← this repo: the projects manager runs here
+├── trip planner/         ← a project: its lead and team run here
+└── essay/                ← another project
+```
+
+## How a project works
+- **You plan with the lead first,** one question at a time. Nothing gets built until you say go.
+- **Every piece of work is a written brief** to one agent, and comes back as a result file.
+- **Nothing reaches you unchecked.** A checker reviews every draft. Only work it passed lands in
+  `outbox/`, your shelf.
+- **A safety hook** stops agents from changing files that aren't theirs, and blocks them from
+  your own accounts (mail, calendar, drive…). Only the lead can use those, and only when you ask.
+- **Handoffs:** the lead keeps a handoff note, so any session can be closed and picked up later.
+
+The full playbook is [`starter-kit/claude-kit/WORKFLOW.md`](starter-kit/claude-kit/WORKFLOW.md);
+the lead's setup steps are in [`GUIDE.md`](GUIDE.md).
+
+## The projects manager
+Start Claude in this folder and it becomes the projects manager. When a lead notices a mistake
+in how its team works, it reports it here. The manager proposes a fix, and once you say yes it
+applies it to the starter kit and to every project at once. It's also where you make changes
+across all projects, like giving every team a new tool or rule.
+
+## What you need
+- [Claude Code](https://claude.com/claude-code)
+- The [Herdr](https://herdr.dev) app with herdr-core (the `hc` command). Not Herdr TUI, which is
+  a separate program.
+- Python 3 and git
+- macOS or Linux, with zsh or bash. Built and tested on macOS.
+- Optional: the GitHub CLI (`gh`) for the `github-research` skill, and a browser tool for agents
+  such as the Playwright MCP.
+
+The kit is built for **Claude Code**. Herdr runs other agents too, but the kit's hook, agent
+launching and handoffs use Claude Code features.
+
+## Install
+```sh
+cd ~/Projects                      # your projects folder: new projects are made next to the kit
+git clone https://github.com/HauntedSteel/herdr-claude-kit
+cd herdr-claude-kit && bash install.sh
+```
+`install.sh` checks the programs above (it installs nothing), adds the `newproject` command to
+your shell, links the shared skills into `~/.claude/skills`, makes your private `local/` folder
+and turns on the upload guard. Running it again is safe.
+
+## Start a project
+Open a new Herdr terminal and type:
+```sh
+newproject trip planner
+```
+It makes the folder, copies the starter kit in, sets up git and starts the lead, which asks what
+the idea is. [`GUIDE.md`](GUIDE.md) Part 1 has the rest (files, ending a session, picking up again).
+
+To start the projects manager: `cd` into this folder and run `claude`.
+
+## Your own preferences: `local/`
+`local/guide-additions.md` is where your own preferences go: how you like to work, which tools
+your teams may use, what's installed on your computer. Every new lead reads it after the guide,
+and the projects manager reads it too. `local/` is git-ignored, so it never leaves your computer.
+Ask the projects manager to fill it in with you.
+
+## Updating
+`git pull` in this folder updates the kit. Then ask the projects manager to bring the change
+into your existing projects: it shows you what changes first.
+
+## What's in here
+| | |
+|---|---|
+| `GUIDE.md` | What every new lead reads: setup and how to run the team |
+| `starter-kit/` | Copied into each new project: rules, safety hook, scripts, templates |
+| `newproject.zsh` | The `newproject` command |
+| `install.sh` | Setup |
+| `skills/` | `handoff`, `save-work`, `proofread`, `github-research` |
+| `.claude/skills/kit-sync/` | How the manager applies a change to every project |
+| `scripts/check-public.sh` | Upload guard for your copy (stops pushes containing `local/` or your private words) |
+| `CLAUDE.md` | The projects manager's instructions |

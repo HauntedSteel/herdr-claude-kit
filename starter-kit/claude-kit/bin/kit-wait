@@ -1,0 +1,28 @@
+#!/bin/bash
+# kit-wait <role> <task>: wait quietly until a task needs the lead, then print ONE reason and exit.
+#   done     the result file exists and the agent is idle (two reads in a row)
+#   blocked  a permission prompt is waiting
+#   gone     the agent's terminal closed
+#   stalled  the agent has been idle 5 minutes with no result file (e.g. a dropped connection)
+#   timeout  4 hours passed
+# Run it as a background command right after kit-task; Claude Code tells the lead when it ends.
+# The result file is the truth: on waking, read it and check the real state before acting.
+source "$(dirname "$0")/kit-lib.sh"
+role="$1"; task="${2%.md}"; task="${task##*/}"
+[ -n "$role" ] && [ -n "$task" ] || die "usage: claude-kit/bin/kit-wait <role> <task>"
+result="claude-kit/tasks/$task.result.md"; idle_reads=0; idle_since=$SECONDS
+while [ "$SECONDS" -lt 14400 ]; do
+  info=$(term_info "$role")
+  case "$info" in
+    gone) echo "gone: $role's terminal closed."; exit 0 ;;
+    *" no") echo "gone: the terminal named $role now belongs to another project."; exit 0 ;;
+    blocked*) echo "blocked: $role has a permission prompt waiting (hc read $role)."; exit 0 ;;
+    working*) idle_reads=0; idle_since=$SECONDS ;;
+    *) idle_reads=$((idle_reads + 1)) ;;
+  esac
+  if [ -f "$result" ] && [ "$idle_reads" -ge 2 ]; then echo "done: $result is written and $role is idle."; exit 0; fi
+  if [ ! -f "$result" ] && [ $((SECONDS - idle_since)) -ge 300 ]; then
+    echo "stalled: $role has been idle 5 minutes with no $result (hc read $role)."; exit 0; fi
+  sleep 15
+done
+echo "timeout: 4 hours and $task isn't finished. Check $role with hc read $role."
