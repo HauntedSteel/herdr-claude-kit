@@ -53,10 +53,12 @@ def load_config():
         cfg = json.load(f)
     everyone, roles = cfg.get("everyone", []), cfg["roles"]
     tools = cfg.get("agent_tools", DEFAULT_AGENT_TOOLS)
-    for name, pats in [("everyone", everyone), ("agent_tools", tools)] + list(roles.items()):
+    checkers = cfg.get("checkers")  # optional: only these roles' results can pass work into outbox/
+    lists = [("everyone", everyone), ("agent_tools", tools)] + list(roles.items())
+    for name, pats in lists + ([("checkers", checkers)] if checkers is not None else []):
         if not isinstance(pats, list):
             raise ValueError(f"'{name}' in roles.json must be a list like [\"a/*\"]")
-    return everyone, roles, tools
+    return everyone, roles, tools, checkers
 
 
 def expand(text, shell_vars):
@@ -223,10 +225,11 @@ def bash_targets(command, cwd):
     return targets, git_write, removed
 
 
-def passed_in_outbox(r):
+def passed_in_outbox(r, checkers=None):
     """May the lead put r (a path under outbox/) there? Only if a checker's result file
     ends with **Verdict:** PASS and lists the work under **Reviewed:**. The first part of
-    the outbox path (a file or a folder) must match the name of something reviewed."""
+    the outbox path (a file or a folder) must match the name of something reviewed.
+    If roles.json lists "checkers", only results whose brief names one of them as Owner count."""
     name = r.split("/")[1] if r.count("/") >= 1 else ""
     if not name or name in ("README.txt", ".gitkeep"):
         return True
@@ -234,6 +237,8 @@ def passed_in_outbox(r):
     for fn in os.listdir(tasks) if os.path.isdir(tasks) else []:
         if not fn.endswith(".result.md"):
             continue
+        if checkers is not None and result_owner(f"{TASKS}/{fn}") not in checkers:
+            continue  # not a checker's result (e.g. a maker's own), so its verdict doesn't count
         try:
             with open(os.path.join(tasks, fn), encoding="utf-8") as f:
                 text = f.read()
@@ -276,7 +281,7 @@ def who(data):
 
 
 def main(data):
-    everyone, roles, agent_tools = load_config()
+    everyone, roles, agent_tools, checkers = load_config()
     role = who(data)
     tool, inp = data.get("tool_name", ""), data.get("tool_input", {}) or {}
     cwd = data.get("cwd") or PROJECT
@@ -313,13 +318,14 @@ def main(data):
                   "Don't work around this. If you need a change there, message the "
                   "lead (see your role file).")
     for r in paths:  # outbox/ only takes work a checker passed (taking things out is fine)
-        ok = r.startswith("outbox/") and r not in gone and passed_in_outbox(r)
+        ok = r.startswith("outbox/") and r not in gone and passed_in_outbox(r, checkers)
         if ok == "changed":
             block(f"Blocked: the work behind '{r}' changed after the checker's PASS (its "
                   "fingerprint no longer matches). It needs a re-check before it goes in outbox/.")
         if r.startswith("outbox/") and r not in gone and not ok:
             block(f"Blocked: '{r}' has no checker PASS. outbox/ only takes work whose checker "
-                  "result ends with **Verdict:** PASS and names it under **Reviewed:**. "
+                  "result ends with **Verdict:** PASS and names it under **Reviewed:** (if "
+                  "roles.json lists \"checkers\", the brief's Owner must be one of them). "
                   "Run the review first, or give the user the working/ path and say it's unchecked.")
     notes = []
     for r in paths:

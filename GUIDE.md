@@ -126,7 +126,9 @@ the kit folder if it exists:** the user's own preferences and tools. It wins whe
    from everything. **Every role name starts with the project prefix** (2–4 letters picked with
    the user, e.g. `ca-researcher`), because Herdr names are shared across projects. Write the
    prefix in `claude-kit/PLAN.md` and as `"prefix"` in `.claude/roles.json` (replacing the
-   example `xx`). `kit-start` refuses a name without it.
+   example `xx`). `kit-start` refuses a name without it. List the checker roles under
+   `"checkers"` in `.claude/roles.json` (replacing `xx-checker`): only their PASS lets work into
+   `outbox/`.
    **Agent tools:** `"agent_tools"` in `.claude/roles.json` starts empty. Add the connectors
    (MCP tools) the team needs, e.g. `"mcp__playwright__*"` for a browser. If the user's
    `local/guide-additions.md` lists their team tools, use that list. Never the user's own

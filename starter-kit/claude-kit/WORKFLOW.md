@@ -206,7 +206,7 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
 - `.claude/hooks/check_owner.py` runs before every file change and blocks a role from changing
   files it doesn't own. The ownership list is `.claude/roles.json`. No role means the lead.
 - **Connectors:** agents may only use the team's tools listed under `agent_tools` in
-  `.claude/roles.json` (research and browser tools by default). The user's own accounts (mail,
+  `.claude/roles.json` (none by default: the lead adds the team's tools during planning). The user's own accounts (mail,
   calendar, drive, shop) are blocked for agents. Add one only for a project that needs it, with
   the user's OK. The lead isn't limited.
 - **Helper subagents can't write project files**, even under a role's name, so nobody can borrow
@@ -217,7 +217,9 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
 - Everyone may add to `claude-kit/STATUS.md` and `claude-kit/QUESTIONS.md` and write their own result files.
 - **outbox/ needs a PASS on file, for everyone including the lead.** The hook lets work into
   `outbox/` only if a checker's result file ends with `**Verdict:** PASS` and names that work
-  under `**Reviewed:**` (the last verdict counts). Taking things out of `outbox/` is always allowed.
+  under `**Reviewed:**` (the last verdict counts). List the checker roles under `"checkers"` in
+  `.claude/roles.json`: then only a result whose brief names a checker as Owner counts, so a maker
+  can't pass its own work. Taking things out of `outbox/` is always allowed.
   Only the lead runs git commands that change things.
 - Shell commands are checked as well as possible but not perfectly. So before every commit
   the lead runs `git status` and checks each changed file belongs to whoever should have
@@ -247,8 +249,8 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
 - **Closing a Herdr tab ends the agents in it.** Work in files is safe. Restart them and say
   "your session closed mid-task; your draft is saved, carry on".
 - **At the end of the day, idle agents can stay open.** An idle agent uses nothing. Closing
-  the Herdr window doesn't end them either (checked on a Mac): a background helper (Herdr
-  Core) keeps every session running, the lead's too, until its tab is closed or the Mac restarts.
+  the Herdr window doesn't end them either: a background helper (Herdr Core) keeps every
+  session running, the lead's too, until its tab is closed or the computer restarts.
   [The kit said closing Herdr ends all agents, but agents from three days earlier were still
   running after Herdr was reopened.]
 

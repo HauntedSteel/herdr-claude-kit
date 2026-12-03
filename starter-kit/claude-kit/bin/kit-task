@@ -16,7 +16,7 @@ for part in "Goal" "Rules" "Done when" "Report to"; do
   grep -qi "$part" "$brief" || die "$brief has no '$part' part. A brief needs Goal, Owner, Rules / limits, Done when and Report to."
 done
 roles_ok
-grep -oE '(~|/Users)/[^ `)"]+' "$brief" | grep -v "^$PROJECT" | head -3 | while read -r p; do
+grep -oE '(~|/Users|/home)/[^ `)"]+' "$brief" | grep -v "^$PROJECT" | head -3 | while read -r p; do
   echo "kit: warning: the brief mentions $p, outside the project. Copy it in first (pre-flight check)." >&2; done
 info=$(term_info "$role")
 case "$info" in

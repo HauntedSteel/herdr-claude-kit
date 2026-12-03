@@ -15,7 +15,7 @@
 ## Questions
 <For the lead or the user. Also added to claude-kit/QUESTIONS.md if the user must decide.>
 
-<Checkers only, as the last two lines (a re-check adds a new pair below; the last one counts):>
-**Verdict:** PASS or FAIL
+<Checkers only, as the last three lines: Verdict, Reviewed, Fingerprint (a re-check adds a new set below; the last one counts):>
+**Verdict:** <PASS or FAIL>
 **Reviewed:** `<exact files or folders reviewed>`
-**Fingerprint:** <output of `shasum -a 256 <file>`, one line per reviewed file, PASS only>
+**Fingerprint:** <output of `shasum -a 256 <file>` (Linux: `sha256sum <file>`), one line per reviewed file, PASS only>

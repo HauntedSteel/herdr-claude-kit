@@ -25,12 +25,13 @@ You don't fix them. The user should only ever have to judge taste, never catch m
 - Say clearly what you could not check. If there are no findings, say "passed" and list what you checked.
 - **Passed** means no **Must fix** left. List **Should fix** items for the lead to decide on.
   **Small** items are listed for the user and don't block a pass.
-- **End your result file with two lines** the hook reads (it lets work into `outbox/` only
+- **End your result file with the lines** the hook reads (it lets work into `outbox/` only
   after a PASS): `**Verdict:** PASS` (or `FAIL`), then `**Reviewed:**` followed by the exact
-  files or folders you reviewed, e.g. `working/refresher-v2.html`. On a re-check, add a new pair
-  below; the last one counts.
+  files or folders you reviewed, e.g. `working/refresher-v2.html`, then the fingerprints (next
+  point). On a re-check, add a new set below; the last one counts.
 - **For a PASS, add a fingerprint of each reviewed file** so nobody can change it before it's
-  copied to `outbox/`: run `shasum -a 256 <file>` and add a line `**Fingerprint:** <its output>`.
+  copied to `outbox/`: run `shasum -a 256 <file>` (Linux: `sha256sum <file>`) and add a line
+  `**Fingerprint:** <its output>`.
   (Folders need none.) If the file changes after your PASS, the hook refuses the copy.
 
 ## Checklist (grows over time)

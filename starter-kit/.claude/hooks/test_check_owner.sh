@@ -86,12 +86,12 @@ t "" "" "$(B 'claude-kit/bin/kit-task writer 001-x' "")" 0
 t writer "" "{\"tool_name\":\"Edit\",\"cwd\":\"$P\",\"agent_type\":\"writer\",\"agent_id\":\"a1\",\"tool_input\":{\"file_path\":\"$P/drafts/a.md\"}}" 2
 t "" "" "{\"tool_name\":\"Bash\",\"cwd\":\"$P\",\"agent_type\":\"writer\",\"agent_id\":\"a1\",\"tool_input\":{\"command\":\"cat drafts/a.md\"}}" 0
 # Connectors: agents only get the team's tools; the lead isn't limited
-t writer "" "{\"tool_name\":\"mcp__claude_ai_Gmail__send_message\",\"cwd\":\"$P\",\"agent_type\":\"writer\",\"tool_input\":{}}" 2
-t writer "" "{\"tool_name\":\"mcp__plugin_small-business_shopify__graphql_mutation\",\"cwd\":\"$P\",\"agent_type\":\"writer\",\"tool_input\":{}}" 2
+t writer "" "{\"tool_name\":\"mcp__mail__send_message\",\"cwd\":\"$P\",\"agent_type\":\"writer\",\"tool_input\":{}}" 2
+t writer "" "{\"tool_name\":\"mcp__shop__update_product\",\"cwd\":\"$P\",\"agent_type\":\"writer\",\"tool_input\":{}}" 2
 t writer "" "{\"tool_name\":\"mcp__forum__create_post\",\"cwd\":\"$P\",\"agent_type\":\"writer\",\"tool_input\":{}}" 2
 t writer "" "{\"tool_name\":\"mcp__forum__get_post_comments\",\"cwd\":\"$P\",\"agent_type\":\"writer\",\"tool_input\":{}}" 0
 t writer "" "{\"tool_name\":\"mcp__websearch__scrape\",\"cwd\":\"$P\",\"agent_type\":\"writer\",\"tool_input\":{}}" 0
-t "" "" "{\"tool_name\":\"mcp__claude_ai_Gmail__search_threads\",\"cwd\":\"$P\",\"tool_input\":{}}" 0
+t "" "" "{\"tool_name\":\"mcp__mail__search\",\"cwd\":\"$P\",\"tool_input\":{}}" 0
 # outbox/ only takes work a checker passed (lead included); taking things out is fine
 mkdir -p "$P/outbox" "$P/working"; echo x > "$P/working/page-v2.html"; echo old > "$P/outbox/page-v1.html"
 sed -i '' 's#"inbox/\*"#"inbox/*", "outbox/*", "working/*"#' "$P/.claude/roles.json" 2>/dev/null || sed -i 's#"inbox/\*"#"inbox/*", "outbox/*", "working/*"#' "$P/.claude/roles.json"
@@ -116,11 +116,23 @@ out=$(echo "$(B 'cp working/page-v2.html outbox/' "")" | CLAUDE_PROJECT_DIR="$P"
 case "$out" in *Republish*) pass=$((pass+1));; *) fail=$((fail+1)); echo "FAIL: no republish reminder: $out";; esac
 rm "$P/CLAUDE.md"
 # A fingerprint ties the PASS to the exact file: changed after the PASS -> blocked
-H=$(cd "$P" && shasum -a 256 working/page-v2.html)
+H=$(cd "$P" && { shasum -a 256 working/page-v2.html 2>/dev/null || sha256sum working/page-v2.html; })
 printf '**Verdict:** PASS\n**Reviewed:** `working/page-v2.html`\n**Fingerprint:** %s\n' "$H" > "$P/claude-kit/tasks/002-review.result.md"
 t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 0
 echo changed >> "$P/working/page-v2.html"
 t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 2
+# With a "checkers" list, only a checker's PASS counts (a maker can't pass its own work)
+echo y > "$P/working/page-v3.html"
+"$PY" -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["checkers"]=["checker"]; json.dump(d,open(p,"w"))' "$P/.claude/roles.json"
+printf '# t\n**Owner:** writer\n' > "$P/claude-kit/tasks/005-make.md"
+printf '**Verdict:** PASS\n**Reviewed:** `working/page-v3.html`\n' > "$P/claude-kit/tasks/005-make.result.md"
+t "" "" "$(B 'cp working/page-v3.html outbox/' "")" 2                    # the writer's own PASS
+printf '# t\n**Owner:** checker\n' > "$P/claude-kit/tasks/006-review.md"
+printf '**Verdict:** PASS\n**Reviewed:** `working/page-v3.html`\n' > "$P/claude-kit/tasks/006-review.result.md"
+t "" "" "$(B 'cp working/page-v3.html outbox/' "")" 0                    # the checker's PASS
+printf '**Verdict:** <PASS or FAIL>\n**Reviewed:** `working/page-v3.html`\n' > "$P/claude-kit/tasks/006-review.result.md"
+t "" "" "$(B 'cp working/page-v3.html outbox/' "")" 2                    # an unfilled template isn't a PASS
+"$PY" -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d.pop("checkers"); json.dump(d,open(p,"w"))' "$P/.claude/roles.json"
 # The block message names every owner, agents first and the lead last
 out=$(E Write "$P/claude-kit/shared.md" checker | CLAUDE_PROJECT_DIR="$P" "$PY" "$HOOK" 2>&1)
 case "$out" in *"belongs to writer, lead."*) pass=$((pass+1)) ;; *) fail=$((fail+1)); echo "FAIL (owner list) | $out" ;; esac
