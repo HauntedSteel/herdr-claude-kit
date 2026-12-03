@@ -23,19 +23,23 @@ command -v gh >/dev/null && ok "GitHub CLI (optional)" || note "GitHub CLI (gh) 
 
 echo "2. The newproject command"
 case "$(basename "${SHELL:-}")" in
-  zsh) rc="$HOME/.zshrc" ;;
-  bash) if [ "$(uname)" = Darwin ]; then rc="$HOME/.bash_profile"; else rc="$HOME/.bashrc"; fi ;;
-  *) rc="" ;;
+  zsh) rc=("$HOME/.zshrc") ;;
+  bash) rc=("$HOME/.bashrc")   # terminals that start bash as a login shell (macOS) read .bash_profile
+        if [ "$(uname)" = Darwin ] || [ -f "$HOME/.bash_profile" ]; then rc+=("$HOME/.bash_profile"); fi ;;
+  *) rc=() ;;
 esac
 line="source \"$KIT/newproject.zsh\""
-if [ -z "$rc" ]; then
+if [ "${#rc[@]}" = 0 ]; then
   note "Unknown shell (${SHELL:-none}). Add this line to its startup file yourself: $line"
-elif grep -qF "$KIT/newproject.zsh" "$rc" 2>/dev/null || grep -qF "\$HOME${KIT#"$HOME"}/newproject.zsh" "$rc" 2>/dev/null; then
-  ok "already in $rc"
-else
-  printf '\n# newproject <name>: new project from herdr-claude-kit\n%s\n' "$line" >> "$rc"
-  ok "added to $rc (open a new terminal to use it)"
 fi
+for f in ${rc[@]+"${rc[@]}"}; do
+  if grep -qF "$KIT/newproject.zsh" "$f" 2>/dev/null || grep -qF "\$HOME${KIT#"$HOME"}/newproject.zsh" "$f" 2>/dev/null; then
+    ok "already in $f"
+  else
+    printf '\n# newproject <name>: new project from herdr-claude-kit\n%s\n' "$line" >> "$f"
+    ok "added to $f (open a new terminal to use it)"
+  fi
+done
 
 echo "3. Skills"
 mkdir -p "$HOME/.claude/skills"
@@ -84,9 +88,9 @@ echo "5. Upload guard"
 if [ -d "$KIT/.git" ]; then
   hook="$KIT/.git/hooks/pre-push"
   if [ -e "$hook" ] && ! grep -q "scripts/check-public.sh" "$hook"; then
-    note "you already have a pre-push hook, left it alone. Add this line to it: bash \"$KIT/scripts/check-public.sh\""
+    note "you already have a pre-push hook, left it alone. Add this line to it: bash \"$KIT/scripts/check-public.sh\" \"\$@\""
   else
-    printf '#!/bin/sh\nexec bash "%s/scripts/check-public.sh"\n' "$KIT" > "$hook" && chmod +x "$hook" \
+    printf '#!/bin/sh\nexec bash "%s/scripts/check-public.sh" "$@"\n' "$KIT" > "$hook" && chmod +x "$hook" \
       && ok "git push now runs scripts/check-public.sh first"
   fi
 else

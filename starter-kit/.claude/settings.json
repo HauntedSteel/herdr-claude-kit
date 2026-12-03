@@ -3,7 +3,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__.*",
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|Monitor|PowerShell|mcp__.*",
         "hooks": [
           { "type": "command", "command": "test -f \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_owner.py\" && python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_owner.py\"" }
         ]

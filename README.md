@@ -21,8 +21,9 @@ your projects folder/
 - **A safety hook** stops agents from changing files that aren't theirs, and blocks their
   connectors (MCP tools) except the ones you allow, so your mail, calendar or drive connectors are
   off limits to them. Shell commands are checked on a best-effort basis: an agent could still use
-  a command-line tool you're logged into (such as `gh`). Only the lead acts on your accounts, and
-  only when you ask.
+  a command-line tool you're logged into (such as `gh`). It guards only the project's own folder:
+  other folders on your computer are protected by Claude Code's own permission prompts. Only the
+  lead acts on your accounts, and only when you ask.
 - **Handoffs:** the lead keeps a handoff note, so any session can be closed and picked up later.
 
 The full playbook is [`starter-kit/claude-kit/WORKFLOW.md`](starter-kit/claude-kit/WORKFLOW.md);
@@ -41,7 +42,8 @@ across all projects, like giving every team a new tool or rule.
   a separate program. Check that `hc --version` works in a new terminal; if it doesn't, see
   Herdr's docs for putting `hc` on your PATH.
 - Python 3 and git.
-- macOS or Linux, with zsh or bash. Built and tested on macOS.
+- macOS or Linux, with zsh or bash. Built and tested on macOS. (On Windows, the scripts may work
+  in Git Bash, but that's untested.)
 - Optional: the GitHub CLI (`gh`) for the `github-research` skill, and a browser tool for agents
   such as the Playwright MCP.
 
@@ -83,7 +85,8 @@ Ask the projects manager to fill it in with you.
 
 If you push your copy of the kit to GitHub (for example, to share your own changes), list your
 name, email, project names and so on in `local/private-words.txt`: the upload guard then stops any
-push that contains one of them.
+push that contains one of them. It doesn't look inside images or PDFs, so check those yourself
+before adding them.
 
 ## Updating
 `git pull` in this folder updates the kit. Then ask the projects manager to bring the change

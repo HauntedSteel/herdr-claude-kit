@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""File-ownership guard. Claude Code runs this before every Edit / Write / Bash.
+"""File-ownership guard. Claude Code runs this before every Edit / Write / Bash / Monitor.
 
 Who is asking:
   - an agent started with `claude --agent <role>`  -> Claude Code tells us the role
@@ -10,8 +10,9 @@ Who is asking:
 Which files each role may change is listed in .claude/roles.json (edit that, not this).
 outbox/: nobody may put work there (the lead included) unless a checker's result file ends
 with **Verdict:** PASS and names it under **Reviewed:**, and its name carries a version number
-(-v2). If CLAUDE.md lists a link for it, the lead gets a republish reminder. Taking things out
-is always fine.
+(-v2). Work goes in only as a copy (cp or mv) of the reviewed file itself, unchanged since its
+fingerprint; nobody writes or edits inside outbox/ directly. If CLAUDE.md lists a link for it,
+the lead gets a republish reminder. Taking things out is always fine.
 Connectors (MCP tools): agents and helpers may use only the ones in roles.json
 "agent_tools" (default: none; the lead adds the team's tools during planning). The user's own
 accounts (mail, calendar, drive, shop...) are blocked for them. The lead is not limited.
@@ -24,8 +25,10 @@ roles.json. BUT if Python can't find this file at all
 The kit's settings.json guards against that with `test -f ... && python3 ...`.
 Way out if it happens anyway: edit .claude/settings.json by hand (TextEdit /
 Notepad) and remove the hook, or use /hooks in Claude Code.
-Shell commands are checked on a best-effort basis; `git status` before each
-commit is the backstop.
+Shell commands (Bash and Monitor) are checked on a best-effort basis; `git status` before each
+commit is the backstop. If the guard can't tell where a command writes (a path built with
+$(...), `...` or an unknown $VAR), agents are blocked. Only files inside the project are
+guarded: other folders are protected by Claude Code's own permission prompts.
 """
 import fnmatch
 import hashlib
@@ -42,10 +45,18 @@ TASKS = "claude-kit/tasks"  # where briefs and results live, relative to the pro
 # Connectors agents may use when roles.json has no "agent_tools" list.
 DEFAULT_AGENT_TOOLS = []
 
-# Git commands that change files or history. Only the lead may run these.
+# Git commands that change files, history or settings. Only the lead may run these.
 GIT_WRITES = {"add", "commit", "checkout", "switch", "restore", "reset", "rm", "mv",
               "stash", "clean", "merge", "rebase", "revert", "push", "pull",
-              "cherry-pick", "apply", "am", "branch", "tag", "worktree"}
+              "cherry-pick", "apply", "am", "branch", "tag", "worktree", "config",
+              "update-ref", "update-index", "symbolic-ref", "notes", "replace", "filter-branch",
+              "filter-repo", "init", "submodule", "sparse-checkout", "read-tree", "checkout-index",
+              "bisect", "gc", "prune"}
+# Read-only forms of those: `git <sub> <first word>` (git config is handled separately).
+GIT_LISTING = {"stash": ("list", "show"), "worktree": ("list",), "notes": ("list", "show"),
+               "submodule": ("status", "summary"), "sparse-checkout": ("list",)}
+
+UNKNOWN = "?"  # rel() result for a path the guard can't work out
 
 
 def load_config():
@@ -70,10 +81,10 @@ def expand(text, shell_vars):
 
 
 def rel(path, cwd):
-    """Path relative to the project (with / separators), or None if it's outside
-    the project or can't be worked out (e.g. it still contains $VAR or `...`)."""
-    if "$" in path or "`" in path or "$" in cwd:
-        return None
+    """Path relative to the project (with / separators), None if it's outside the project,
+    or UNKNOWN if it can't be worked out (it still contains $VAR, $(...) or `...`)."""
+    if "$" in path or "`" in path or "$" in cwd or "`" in cwd:
+        return UNKNOWN
     path = os.path.expanduser(path)
     if not os.path.isabs(path):
         path = os.path.join(cwd, path)
@@ -119,9 +130,11 @@ def owner_of(r, roles):
 
 
 def bash_targets(command, cwd):
-    """Best-effort list of files a shell command would write, change or delete.
-    Also returns True if it runs a git command that changes things."""
-    targets, git_write, shell_vars, removed = [], False, {}, []
+    """Best-effort list of files a shell command would write, change or delete, as
+    (path, cwd, source) where source is the file copied there by cp/mv (else None).
+    Also returns True if it runs a git command that changes things, the removed files,
+    and the symbolic or hard links it makes."""
+    targets, git_write, shell_vars, removed, links = [], False, {}, [], []
     # Drop heredoc bodies (the text between <<EOF and EOF is data, not commands).
     command = re.sub(r"<<-?\s*['\"]?(\w+)['\"]?([^\n]*)\n.*?\n\s*\1\s*(?=\n|$)",
                      r"\2", command, flags=re.S)
@@ -154,7 +167,7 @@ def bash_targets(command, cwd):
             if tok and set(tok) <= set("<>&|"):  # a redirect operator
                 writes = ">" in tok and not tok.endswith("&")  # '>&' / '2>&1' just copy a stream
                 if writes and nxt and nxt != "/dev/null":
-                    targets.append((expand(nxt, shell_vars), cwd))
+                    targets.append((expand(nxt, shell_vars), cwd, None))
                 i += 2
                 continue
             if re.fullmatch(r"\d", tok) and nxt and nxt[:1] in "<>":
@@ -177,12 +190,16 @@ def bash_targets(command, cwd):
             continue
         words = [expand(w, shell_vars) for w in words]
         cmd, args = os.path.basename(words[0]), words[1:]
-        files, skip = [], False
+        files, skip, tdir = [], None, None
         for a in args:
             if skip:
-                skip = False
+                if skip == "-t":
+                    tdir = a  # cp/mv/ln/install -t <folder>: the destination comes first
+                skip = None
+            elif a.startswith("--target-directory="):
+                tdir = a.split("=", 1)[1]
             elif a.startswith("-"):
-                skip = a in OPTION_VALUES.get(cmd, ())  # e.g. truncate -s 0: '0' isn't a file
+                skip = a if a in OPTION_VALUES.get(cmd, ()) else None  # e.g. truncate -s 0
             else:
                 files.append(a)
         if cmd == "chmod" and files and re.fullmatch(r"[0-7]{3,4}|[ugoa]*[-+=][rwxXst]*", files[0]):
@@ -190,23 +207,30 @@ def bash_targets(command, cwd):
         if cmd == "cd" and files:
             cwd = os.path.join(cwd, os.path.expanduser(files[0]))
         elif cmd in ("rm", "rmdir", "touch", "truncate", "tee", "unlink", "chmod"):
-            targets += [(f, cwd) for f in files]
+            targets += [(f, cwd, None) for f in files]
             if cmd in ("rm", "rmdir", "unlink"):
                 removed += [(f, cwd) for f in files]
-        elif cmd in ("cp", "mv", "ln", "install", "rsync") and files:
-            *sources, dest = files
+        elif cmd in ("cp", "mv", "ln", "install", "rsync", "ditto") and (files or tdir):
+            if tdir is not None:
+                sources, dest = files, tdir.rstrip("/") + "/"
+            else:
+                *sources, dest = files
             if cmd == "mv":  # moving a file away changes its old place too
-                targets += [(s, cwd) for s in sources]
+                targets += [(s, cwd, None) for s in sources]
                 removed += [(s, cwd) for s in sources]
+            copy = cmd != "ln"  # a link isn't a copy: the file behind it can still change
             dest_dir = os.path.join(cwd, os.path.expanduser(dest))
             if sources and (dest.endswith("/") or os.path.isdir(dest_dir)):
                 # into a folder: check where each file lands, not the folder itself
-                targets += [(os.path.join(dest, os.path.basename(s.rstrip("/"))), cwd)
-                            for s in sources]
+                new = [(os.path.join(dest, os.path.basename(s.rstrip("/"))), cwd,
+                        (s, cwd) if copy else None) for s in sources]
             else:
-                targets.append((dest, cwd))
+                new = [(dest, cwd, (sources[0], cwd) if copy and len(sources) == 1 else None)]
+            targets += new
+            if cmd == "ln":
+                links += [(t[0], cwd) for t in new]
         elif cmd in ("sed", "perl") and any(a.startswith("-i") for a in args):
-            targets += [(f, cwd) for f in files if os.path.isfile(os.path.join(cwd, f))]
+            targets += [(f, cwd, None) for f in files if os.path.isfile(os.path.join(cwd, f))]
         elif cmd == "git":
             sub, i = None, 0
             while i < len(args):
@@ -218,23 +242,37 @@ def bash_targets(command, cwd):
                     sub = args[i]
                     break
             rest = args[i + 1:]
+            plain = [r for r in rest if not r.startswith("-")]
             listing = (sub in ("branch", "tag") and all(r in ("-l", "--list", "-a", "-v") for r in rest)
-                       or sub in ("stash", "worktree") and rest[:1] in (["list"], ["show"]))
+                       or sub in GIT_LISTING and plain[:1] and plain[0] in GIT_LISTING[sub])
+            if sub == "config":  # reading a setting is fine, changing one isn't
+                reads = {"--get", "--get-all", "--get-regexp", "--list", "-l", "--show-origin"}
+                listing = (any(r in reads for r in rest) or plain[:1] in (["get"], ["list"])
+                           or len(plain) <= 1 and not any(r.startswith("-") and r not in
+                                                          ("--global", "--local", "--system")
+                                                          for r in rest))
             if sub in GIT_WRITES and not listing:
                 git_write = True
-    return targets, git_write, removed
+    return targets, git_write, removed, links
 
 
-def passed_in_outbox(r, checkers=None):
-    """May the lead put r (a path under outbox/) there? Only if a checker's result file
-    ends with **Verdict:** PASS and lists the work under **Reviewed:**. The first part of
-    the outbox path (a file or a folder) must match the name of something reviewed.
-    If roles.json lists "checkers", only results whose brief names one of them as Owner count."""
-    name = r.split("/")[1] if r.count("/") >= 1 else ""
-    if not name or name in ("README.txt", ".gitkeep"):
-        return True
+def sha256(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def passed_in_outbox(r, src, checkers=None):
+    """May r (a path under outbox/) be filled from src (the project file copied there)?
+    Only if a checker's result file ends with **Verdict:** PASS and lists src under
+    **Reviewed:** (or src is inside a reviewed folder and lands in the same place in outbox/).
+    The first part of the outbox path must have the reviewed thing's name. If the PASS has
+    fingerprints, the reviewed file must have one and still match it.
+    If roles.json lists "checkers", only results whose brief names one of them as Owner count.
+    Returns True, False, "changed" (edited after the PASS) or "nofp" (no fingerprint for it)."""
+    name = r.split("/")[1]
     tasks = os.path.join(PROJECT, TASKS)
-    for fn in os.listdir(tasks) if os.path.isdir(tasks) else []:
+    found = []
+    for fn in sorted(os.listdir(tasks)) if os.path.isdir(tasks) else []:
         if not fn.endswith(".result.md"):
             continue
         if checkers is not None and result_owner(f"{TASKS}/{fn}") not in checkers:
@@ -248,24 +286,36 @@ def passed_in_outbox(r, checkers=None):
         if not verdicts or verdicts[-1] != "PASS":  # the latest verdict counts
             continue
         last = text[text.rfind("**Verdict:**"):]  # only the latest review round counts
-        prints = dict((os.path.normpath(p), h) for h, p in
-                      re.findall(r"\*\*Fingerprint:\*\*\s*`?([0-9a-f]{64})\s+(\S+?)`?\s*$", last, re.M))
+        prints = {}
+        for h, p in re.findall(r"\*\*Fingerprint:\*\*\s*`?([0-9a-f]{64})\s+\*?(.+?)`?\s*$", last, re.M):
+            q = rel(p.strip(), PROJECT)  # full or relative path, spaces allowed
+            if q not in (None, UNKNOWN):
+                prints[q] = h
         for line in re.findall(r"\*\*Reviewed:\*\*(.*)", last):
-            for p in re.split(r"[,`\s]+", line):
-                if not p or os.path.basename(p.rstrip("/")) != name:
+            items = re.findall(r"`([^`]+)`", line) or re.split(r"[,\s]+", line)
+            for item in items:
+                p = rel(item.strip().rstrip("/"), PROJECT) if item.strip() else None
+                if p in (None, UNKNOWN, ".") or os.path.basename(p) != name:
                     continue
-                h = prints.get(os.path.normpath(p))
+                if not (src == p or src.startswith(p + "/") and r == f"outbox/{name}{src[len(p):]}"):
+                    continue  # a different file with the same name
                 full = os.path.join(PROJECT, p)
-                if h and os.path.isfile(full):
-                    with open(full, "rb") as f:
-                        if hashlib.sha256(f.read()).hexdigest() != h:
-                            return "changed"  # edited after the PASS
-                return True
-    return False
+                if os.path.isfile(full) and prints:
+                    if p not in prints:
+                        found.append("nofp")
+                        continue
+                    if sha256(full) != prints[p]:
+                        found.append("changed")
+                        continue
+                found.append(True)
+    if True in found:
+        return True
+    return "changed" if "changed" in found else "nofp" if "nofp" in found else False
 
 
 # Options whose next word is a value, not a file to change.
-OPTION_VALUES = {"truncate": ("-s", "-r"), "touch": ("-t", "-d", "-r")}
+OPTION_VALUES = {"truncate": ("-s", "-r"), "touch": ("-t", "-d", "-r"), "cp": ("-t",),
+                 "mv": ("-t",), "ln": ("-t",), "install": ("-t", "-m", "-o", "-g")}
 
 
 def block(msg):
@@ -293,21 +343,37 @@ def main(data):
               "(roles.json \"agent_tools\"). The user's own accounts are off limits to "
               "agents. If a task needs it, message the lead.")
 
-    if tool == "Bash":
-        targets, git_write, removed = bash_targets(inp.get("command", ""), cwd)
-        if role != "lead" and re.search(r"(^|[\s/;&|])kit-(start|task|wait|lib)\b", inp.get("command", "")):
+    if tool == "PowerShell" and role != "lead":
+        block(f"Blocked: you are {role}. Agents run shell commands with Bash, which the file "
+              "guard can check. Message the lead if you need something else.")
+    command = inp.get("command", "") or ""
+    if tool in ("Bash", "Monitor"):
+        targets, git_write, removed, links = bash_targets(command, cwd)
+        if role != "lead" and re.search(r"(^|[\s/;&|])kit-(start|task|wait|lib)\b", command):
             block(f"Blocked: you are {role}. The claude-kit/bin/kit-* scripts start and message "
                   "agents, which only the lead does. Message the lead instead.")
         if git_write and role != "lead":
             block(f"Blocked: you are {role}. Only the lead runs git commands that "
-                  "change files or history. Ask the lead instead.")
-        paths = [rel(p, c) for p, c in targets]
+                  "change files, history or settings. Ask the lead instead.")
+        found = [(rel(p, c), rel(*s) if s else None) for p, c, s in targets]
         gone = {rel(p, c) for p, c in removed}
+        if role != "lead" and any(rel(p, c) is not None for p, c in links):
+            block(f"Blocked: you are {role}. Agents don't make links (ln) inside the project: "
+                  "a link lets a write land in a file the guard didn't check. Copy the file instead.")
     else:
         p = inp.get("file_path") or inp.get("notebook_path")
-        paths, gone = ([rel(p, cwd)] if p else []), set()
+        found, gone = ([(rel(p, cwd), None)] if p else []), set()
 
-    paths = [r for r in paths if r is not None]
+    if any(r == UNKNOWN for r, _ in found):
+        if role != "lead":
+            block(f"Blocked: you are {role}, and the file guard can't tell where this command "
+                  "writes (a path built with $(...), `...` or a $VAR it doesn't know). Write "
+                  "the path out plainly, e.g. drafts/notes.md, and run it again.")
+        if "outbox" in command:
+            block("Blocked: the file guard can't tell where this command writes, and it mentions "
+                  "outbox/. Write the paths out plainly (e.g. cp working/page-v2.html outbox/).")
+    found = [(r, s) for r, s in found if r not in (None, UNKNOWN)]
+    paths = [r for r, _ in found]
     if paths and role not in roles:
         # e.g. a helper subagent, or a typo in --agent. Reading is always fine.
         block(f"Blocked: role '{role}' is not in .claude/roles.json, so it may not change "
@@ -317,15 +383,25 @@ def main(data):
             block(f"Blocked: you are {role} and '{r}' belongs to {owner_of(r, roles)}. "
                   "Don't work around this. If you need a change there, message the "
                   "lead (see your role file).")
-    for r in paths:  # outbox/ only takes work a checker passed (taking things out is fine)
-        ok = r.startswith("outbox/") and r not in gone and passed_in_outbox(r, checkers)
+    for r, src in found:  # outbox/ only takes work a checker passed (taking things out is fine)
+        name = r.split("/")[1] if r.startswith("outbox/") else ""
+        if not name or r in gone or name in ("README.txt", ".gitkeep"):
+            continue
+        if src is None or src in (UNKNOWN, None):
+            block(f"Blocked: '{r}' can only be filled by copying the reviewed file itself "
+                  "(e.g. cp working/page-v2.html outbox/). Nobody writes or edits inside "
+                  "outbox/ directly: change the working/ file, get it re-checked, then copy it.")
+        ok = passed_in_outbox(r, src, checkers)
         if ok == "changed":
-            block(f"Blocked: the work behind '{r}' changed after the checker's PASS (its "
-                  "fingerprint no longer matches). It needs a re-check before it goes in outbox/.")
-        if r.startswith("outbox/") and r not in gone and not ok:
-            block(f"Blocked: '{r}' has no checker PASS. outbox/ only takes work whose checker "
-                  "result ends with **Verdict:** PASS and names it under **Reviewed:** (if "
-                  "roles.json lists \"checkers\", the brief's Owner must be one of them). "
+            block(f"Blocked: '{src}' changed after the checker's PASS (its fingerprint no longer "
+                  "matches). It needs a re-check before it goes in outbox/.")
+        if ok == "nofp":
+            block(f"Blocked: the checker's PASS has fingerprints, but none for '{src}'. Ask the "
+                  "checker to add its **Fingerprint:** line (shasum -a 256 <file>).")
+        if not ok:
+            block(f"Blocked: '{src}' has no checker PASS for '{r}'. outbox/ only takes the exact "
+                  "file a checker's result names under **Reviewed:**, after **Verdict:** PASS "
+                  "(if roles.json lists \"checkers\", the brief's Owner must be one of them). "
                   "Run the review first, or give the user the working/ path and say it's unchecked.")
     notes = []
     for r in paths:

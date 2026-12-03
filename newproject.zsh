@@ -1,6 +1,7 @@
 # newproject: start a new project with the starter kit and a lead Claude.
 # Usage (in a Herdr terminal):   newproject <name>      e.g.  newproject trip planner
-# Loaded from your shell's startup file (~/.zshrc or ~/.bashrc) with one line that install.sh adds:
+# Loaded from your shell's startup file (~/.zshrc, or ~/.bashrc and ~/.bash_profile for bash)
+# with one line that install.sh adds:
 #   source "<kit folder>/newproject.zsh"
 # Works in zsh and bash. Projects are made next to the kit folder, in the folder that holds it
 # (the projects manager looks for them there).

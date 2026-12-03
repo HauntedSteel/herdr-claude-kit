@@ -1,7 +1,7 @@
 ---
 name: <role-name>
 description: Reviews <what> against claude-kit/PLAN.md and reports problems. Doesn't fix.
-disallowedTools: Agent, Task, Workflow
+disallowedTools: Agent, Task, Workflow, Monitor, PowerShell
 ---
 
 # <Checker title>

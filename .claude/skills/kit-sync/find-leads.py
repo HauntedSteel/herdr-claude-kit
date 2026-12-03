@@ -21,8 +21,12 @@ import glob, json, os, re, subprocess, sys
 
 KIT = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 ROOT = os.path.dirname(KIT)  # the projects folder holds the kit folder
-hc = subprocess.run(["hc", "ls", "--json"], capture_output=True, text=True)
-terms = [t for t in json.loads(hc.stdout or "{}").get("terminals", []) if t.get("state") == "live"]
+try:
+    hc = subprocess.run(["hc", "ls", "--json"], capture_output=True, text=True)
+    terms = [t for t in json.loads(hc.stdout or "{}").get("terminals", []) if t.get("state") == "live"]
+except (OSError, ValueError, AttributeError) as e:
+    sys.exit(f"Can't read Herdr's terminals ({e}). Is the Herdr app open, with herdr-core (hc) "
+             "installed? Without it, no lead can be confirmed: don't say any lead is closed.")
 by_addr = {t["address"]: t for t in terms}
 import select
 listing = sys.stdin.read() if not sys.stdin.isatty() and select.select([sys.stdin], [], [], 1)[0] else ""

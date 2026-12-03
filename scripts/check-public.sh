@@ -1,28 +1,37 @@
 #!/usr/bin/env bash
 # Upload guard: run by `git push` (install.sh turns it on) or by hand: bash scripts/check-public.sh
+# git push passes the remote's name: commits already on THAT remote are skipped, nothing else.
 # Stops the push if anything private would go to GitHub, in the commits (and tags) being pushed:
 #   - any file under local/
 #   - any word from local/private-words.txt (one per line; lines starting with # are notes) in:
 #     file contents, file names, commit messages, author/committer names, emails and time zones
 #     (e.g. a time zone like "+0530"), and tag messages
 # The word list itself lives in local/, so it is never uploaded either.
+# Words are matched without case; spaces around them are ignored. Binary files (images, PDFs)
+# aren't searched for words, so check their metadata yourself before adding them.
 set -u
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$KIT" || exit 1
 z=0000000000000000000000000000000000000000
 patterns="$(mktemp)"; trap 'rm -f "$patterns"' EXIT
-grep -v -e '^\s*$' -e '^\s*#' "$KIT/local/private-words.txt" 2>/dev/null > "$patterns"
+sed -e 's/\r$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$KIT/local/private-words.txt" 2>/dev/null \
+  | grep -v -e '^$' -e '^#' > "$patterns"
 has_words() { [ -s "$patterns" ]; }
 private() { grep -i -F -f "$patterns"; }        # reads text, prints the lines with a private word
 
-# Which commits? From git push: the refs arrive on stdin. By hand: everything not yet on a remote.
+# Which commits? From git push: the refs arrive on stdin, and $1 is the remote's name.
+# By hand: everything not yet on a remote.
+remote="${1:-}"
+if [ -n "$remote" ]; then known="--remotes=$remote"; else known="--remotes"; fi
 commits=""; tags=""
 if [ ! -t 0 ]; then
   while read -r -t 5 _lref lsha _rref rsha; do
     [ "$lsha" = "$z" ] && continue                         # deleting a remote branch
     [ "$(git cat-file -t "$lsha" 2>/dev/null)" = tag ] && tags="$tags $lsha"
-    if [ "$rsha" = "$z" ]; then commits="$commits $(git rev-list "$lsha" --not --remotes)"
-    else commits="$commits $(git rev-list "$rsha..$lsha")"; fi
+    # Skip what that remote already has: its old tip (if we have it) and its branches we know of.
+    if [ "$rsha" != "$z" ] && git cat-file -e "$rsha^{commit}" 2>/dev/null; then
+      commits="$commits $(git rev-list "$lsha" --not "$rsha" "$known")"
+    else commits="$commits $(git rev-list "$lsha" --not "$known")"; fi
   done
 fi
 # Run by hand (or no refs given): check everything not yet on a remote.

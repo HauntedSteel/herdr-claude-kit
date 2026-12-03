@@ -110,8 +110,8 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
   [Three passed mockups for a direction round stayed in working/. The user asked why they
   weren't put in outbox/ automatically.]
   [The user gave a Downloads path instead of dragging the file into inbox/.]
-- **Published links stay in step with outbox/.** A file only gets a published link (a claude.ai
-  Artifact) once it is in `outbox/`. Whenever an `outbox/` copy that has a link is replaced, the
+- **Published links stay in step with outbox/** (if you publish pages, e.g. as claude.ai
+  Artifacts). A file only gets a published link once it is in `outbox/`. Whenever an `outbox/` copy that has a link is replaced, the
   lead republishes it to the **same** link (publish with its `url`) in the same step, and checks
   the publish result names that link and a new version. (No read-back by eye: the published page
   adds its own wrapper, so a comparison would never match exactly.) The STATUS line says so (e.g.
@@ -203,8 +203,10 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
   one line). The lead proposes, the user approves, and the result goes in claude-kit/DECISIONS.md.
 
 ## 6. Rules enforced by a hook
-- `.claude/hooks/check_owner.py` runs before every file change and blocks a role from changing
-  files it doesn't own. The ownership list is `.claude/roles.json`. No role means the lead.
+- `.claude/hooks/check_owner.py` runs before every file change and shell command (Bash and
+  Monitor) and blocks a role from changing files it doesn't own. The ownership list is
+  `.claude/roles.json`. No role means the lead. It guards only files inside the project; other
+  folders are protected by Claude Code's own permission prompts.
 - **Connectors:** agents may only use the team's tools listed under `agent_tools` in
   `.claude/roles.json` (none by default: the lead adds the team's tools during planning). The user's own accounts (mail,
   calendar, drive, shop) are blocked for agents. Add one only for a project that needs it, with
@@ -219,9 +221,13 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
   `outbox/` only if a checker's result file ends with `**Verdict:** PASS` and names that work
   under `**Reviewed:**` (the last verdict counts). List the checker roles under `"checkers"` in
   `.claude/roles.json`: then only a result whose brief names a checker as Owner counts, so a maker
-  can't pass its own work. Taking things out of `outbox/` is always allowed.
-  Only the lead runs git commands that change things.
-- Shell commands are checked as well as possible but not perfectly. So before every commit
+  can't pass its own work. Work goes in only as a copy (`cp` or `mv`) of the reviewed file
+  itself, unchanged since its fingerprint: nobody writes or edits inside `outbox/` directly.
+  Taking things out of `outbox/` is always allowed.
+  Only the lead runs git commands that change things (settings included).
+- Shell commands are checked as well as possible but not perfectly. If the hook can't tell where
+  an agent's command writes (a path built with `$(...)` or an unknown `$VAR`), it blocks it: write
+  the path out plainly. Agents don't make links (`ln`) inside the project. So before every commit
   the lead runs `git status` and checks each changed file belongs to whoever should have
   changed it.
 - **A blocked edit is intended, and nobody works around it.** If a file rule or a missing tool

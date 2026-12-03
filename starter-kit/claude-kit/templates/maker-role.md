@@ -1,7 +1,7 @@
 ---
 name: <role-name>
 description: <One line: what this agent makes. Owns <files/folders>.>
-disallowedTools: Agent, Task, Workflow
+disallowedTools: Agent, Task, Workflow, Monitor, PowerShell
 ---
 
 # <Role title>

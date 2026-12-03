@@ -78,6 +78,27 @@ t writer "" "$(B 'git branch' writer)" 0                             # only list
 t writer "" "$(B 'git stash list' writer)" 0
 t writer "" "$(B 'git stash' writer)" 2
 t writer "" "$(B 'git branch -d old' writer)" 2
+# Paths the guard can't work out, links, -t, git settings, Monitor (from the 2026-12-03 review)
+t writer "" "$(B 'echo x > $(pwd)/claude-kit/PLAN.md' writer)" 2
+t writer "" "$(B 'cd "$(git rev-parse --show-toplevel)" && rm claude-kit/PLAN.md' writer)" 2
+t writer "" "$(B 'for f in drafts/*.md; do echo x > "$f"; done' writer)" 2
+t writer "" "$(B 'D=drafts; echo x > $D/a.md' writer)" 0              # a $VAR set earlier is known
+t "" "" "$(B 'echo x > $(pwd)/drafts/a.md' "")" 0                    # the lead isn't limited
+t writer "" "$(B 'ln -s ../claude-kit/PLAN.md drafts/link.md' writer)" 2
+t writer "" "$(B 'ln -s /tmp/x /tmp/y' writer)" 0                       # outside the project
+t writer "" "$(B 'cp -t claude-kit/ drafts/a.md' writer)" 2
+t writer "" "$(B 'cp --target-directory=claude-kit drafts/a.md' writer)" 2
+t writer "" "$(B 'git config core.hooksPath x' writer)" 2
+t writer "" "$(B 'git update-ref refs/heads/main HEAD~1' writer)" 2
+t writer "" "$(B 'git config --get user.name' writer)" 0
+t writer "" "$(B 'git config user.name' writer)" 0
+M(){ "$PY" -c 'import json,sys;d={"tool_name":"Monitor","cwd":sys.argv[2],"tool_input":{"command":sys.argv[1]}}
+if sys.argv[3]: d["agent_type"]=sys.argv[3]
+print(json.dumps(d))' "$1" "$P" "$2"; }
+t writer "" "$(M 'rm claude-kit/PLAN.md' writer)" 2                     # Monitor runs shell commands too
+t writer "" "$(M 'git commit -m x' writer)" 2
+t writer "" "$(M 'tail -f drafts/a.md' writer)" 0
+t writer "" "{\"tool_name\":\"PowerShell\",\"cwd\":\"$P\",\"agent_type\":\"writer\",\"tool_input\":{\"command\":\"dir\"}}" 2
 # Only the lead runs the kit-* scripts
 t writer "" "$(B 'claude-kit/bin/kit-task checker 004-x' writer)" 2
 t writer "" "$(B 'bash claude-kit/bin/kit-start writer' writer)" 2
@@ -100,8 +121,14 @@ printf '**Verdict:** FAIL\n**Reviewed:** `working/page-v2.html`\n' > "$P/claude-
 t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 2                    # failed
 printf '**Verdict:** FAIL\n**Reviewed:** `working/page-v2.html`\nfixed, round 2\n**Verdict:** PASS\n**Reviewed:** `working/page-v2.html`\n' > "$P/claude-kit/tasks/002-review.result.md"
 t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 0                    # latest verdict is PASS
-t "" "" "$(E Write "$P/outbox/page-v2.html" "")" 0
-t "" "" "$(E Write "$P/outbox/other.html" "")" 2                         # not the reviewed file
+t "" "" "$(E Write "$P/outbox/page-v2.html" "")" 2                       # only a copy of the file goes in
+t "" "" "$(E Edit "$P/outbox/page-v2.html" "")" 2                        # no editing inside outbox/
+t "" "" "$(B 'echo hi > outbox/page-v2.html' "")" 2
+t "" "" "$(B 'cp working/drafts/page-v2.html outbox/' "")" 2             # same name, different file
+t "" "" "$(B 'cp working/page-v2.html outbox/other-v2.html' "")" 2       # not the reviewed name
+t "" "" "$(B 'ln -s ../working/page-v2.html outbox/' "")" 2              # a link isn't a copy
+t "" "" "$(B 'cp working/page-v2.html $(pwd)/outbox/' "")" 2             # guard can't see where
+t "" "" "$(E Write "$P/outbox/README.txt" "")" 0
 t "" "" "$(B 'rm outbox/page-v1.html' "")" 0                             # removing is fine
 t "" "" "$(B 'mv outbox/page-v1.html working/' "")" 0
 # outbox/ names need a version number; a linked file gets a republish reminder
@@ -121,6 +148,21 @@ printf '**Verdict:** PASS\n**Reviewed:** `working/page-v2.html`\n**Fingerprint:*
 t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 0
 echo changed >> "$P/working/page-v2.html"
 t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 2
+# ...also with a full path in the fingerprint, a space in the name, or a fingerprint for another file
+echo x > "$P/working/page-v2.html"
+H=$({ shasum -a 256 "$P/working/page-v2.html" 2>/dev/null || sha256sum "$P/working/page-v2.html"; })
+printf '**Verdict:** PASS\n**Reviewed:** `working/page-v2.html`\n**Fingerprint:** %s\n' "$H" > "$P/claude-kit/tasks/002-review.result.md"
+t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 0
+echo changed >> "$P/working/page-v2.html"
+t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 2
+echo x > "$P/working/my page-v2.html"
+H=$(cd "$P" && { shasum -a 256 "working/my page-v2.html" 2>/dev/null || sha256sum "working/my page-v2.html"; })
+printf '**Verdict:** PASS\n**Reviewed:** `working/my page-v2.html`\n**Fingerprint:** `%s`\n' "$H" > "$P/claude-kit/tasks/002-review.result.md"
+t "" "" "$(B 'cp "working/my page-v2.html" outbox/' "")" 0
+echo changed >> "$P/working/my page-v2.html"
+t "" "" "$(B 'cp "working/my page-v2.html" outbox/' "")" 2
+printf '**Verdict:** PASS\n**Reviewed:** `working/page-v2.html`\n**Fingerprint:** %064d  working/other-v2.html\n' 0 > "$P/claude-kit/tasks/002-review.result.md"
+t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 2                    # fingerprint names another file
 # With a "checkers" list, only a checker's PASS counts (a maker can't pass its own work)
 echo y > "$P/working/page-v3.html"
 "$PY" -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d["checkers"]=["checker"]; json.dump(d,open(p,"w"))' "$P/.claude/roles.json"
