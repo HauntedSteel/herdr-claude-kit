@@ -15,10 +15,14 @@ your projects folder/
 ## How a project works
 - **You plan with the lead first,** one question at a time. Nothing gets built until you say go.
 - **Every piece of work is a written brief** to one agent, and comes back as a result file.
-- **Nothing reaches you unchecked.** A checker reviews every draft. Only work it passed lands in
-  `outbox/`, your shelf.
-- **A safety hook** stops agents from changing files that aren't theirs, and blocks them from
-  your own accounts (mail, calendar, drive…). Only the lead can use those, and only when you ask.
+- **Nothing reaches you unchecked.** A checker reviews every draft, and only work with a passing
+  review goes to `outbox/`, your shelf. The safety hook enforces this against slips; it can't stop
+  a lead that deliberately fakes a review.
+- **A safety hook** stops agents from changing files that aren't theirs, and blocks their
+  connectors (MCP tools) except the ones you allow, so your mail, calendar or drive connectors are
+  off limits to them. Shell commands are checked on a best-effort basis: an agent could still use
+  a command-line tool you're logged into (such as `gh`). Only the lead acts on your accounts, and
+  only when you ask.
 - **Handoffs:** the lead keeps a handoff note, so any session can be closed and picked up later.
 
 The full playbook is [`starter-kit/claude-kit/WORKFLOW.md`](starter-kit/claude-kit/WORKFLOW.md);
@@ -31,20 +35,29 @@ applies it to the starter kit and to every project at once. It's also where you 
 across all projects, like giving every team a new tool or rule.
 
 ## What you need
-- [Claude Code](https://claude.com/claude-code)
-- The [Herdr](https://herdr.dev) app with herdr-core (the `hc` command). Not Herdr TUI, which is
-  a separate program.
-- Python 3 and git
+- [Claude Code](https://claude.com/claude-code), signed in.
+- The [Herdr](https://herdr.dev) app. It runs your terminals and agents in tabs ("Herdr
+  terminals") and comes with herdr-core, whose `hc` command the kit uses. Not Herdr TUI, which is
+  a separate program. Check that `hc --version` works in a new terminal; if it doesn't, see
+  Herdr's docs for putting `hc` on your PATH.
+- Python 3 and git.
 - macOS or Linux, with zsh or bash. Built and tested on macOS.
 - Optional: the GitHub CLI (`gh`) for the `github-research` skill, and a browser tool for agents
   such as the Playwright MCP.
+
+**Before you start:**
+- **Several agents use your Claude plan several times as fast.** A team of three working at once
+  uses roughly three times the usage of one session. Start small (one maker, one checker).
+- **Leads report to the projects manager** with Claude Code's cross-session tools (ListAgents and
+  SendMessage). If your Claude Code doesn't have them, pass the lead's report on to the manager
+  yourself.
 
 The kit is built for **Claude Code**. Herdr runs other agents too, but the kit's hook, agent
 launching and handoffs use Claude Code features.
 
 ## Install
 ```sh
-cd ~/Projects                      # your projects folder: new projects are made next to the kit
+mkdir -p ~/Projects && cd ~/Projects   # your projects folder: new projects are made next to the kit
 git clone https://github.com/HauntedSteel/herdr-claude-kit
 cd herdr-claude-kit && bash install.sh
 ```
@@ -68,6 +81,10 @@ your teams may use, what's installed on your computer. Every new lead reads it a
 and the projects manager reads it too. `local/` is git-ignored, so it never leaves your computer.
 Ask the projects manager to fill it in with you.
 
+If you push your copy of the kit to GitHub (for example, to share your own changes), list your
+name, email, project names and so on in `local/private-words.txt`: the upload guard then stops any
+push that contains one of them.
+
 ## Updating
 `git pull` in this folder updates the kit. Then ask the projects manager to bring the change
 into your existing projects: it shows you what changes first.
@@ -81,7 +98,7 @@ into your existing projects: it shows you what changes first.
 | `install.sh` | Setup |
 | `skills/` | `handoff`, `save-work`, `proofread`, `github-research` |
 | `.claude/skills/kit-sync/` | How the manager applies a change to every project |
-| `scripts/check-public.sh` | Upload guard for your copy (stops pushes containing `local/` or your private words) |
+| `scripts/check-public.sh` | Upload guard for your copy: stops pushes containing `local/` or your private words |
 | `CLAUDE.md` | The projects manager's instructions |
 
 ## License

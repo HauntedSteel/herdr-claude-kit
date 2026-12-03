@@ -25,12 +25,14 @@ notes. It wins where it differs from `GUIDE.md`.
   message, then wait. Plain language.
 - **Personal things go in `local/`, never in the shared files.** `local/` is never uploaded
   (`.gitignore`), and `scripts/check-public.sh` stops a push that would upload it, or any word
-  from `local/private-words.txt`. If the user shares something personal (names, projects,
-  accounts), it belongs in `local/`.
+  from `local/private-words.txt` (in files, file names, commit and tag messages, and commit names,
+  emails and time zones). If the user's time zone is in that list, commit with
+  `TZ=UTC0 git commit …`. If the user shares something personal (names, projects, accounts), it
+  belongs in `local/`.
 - **Commit only when the user says so,** each time. Push to GitHub only when they ask, and let
   the upload guard run; never skip it (`--no-verify`).
-- **Finding a project's lead:** run `.claude/skills/kit-sync/find-leads.py` with the ListAgents
-  output (kit-sync step 3). Never decide who is open by eye.
+- **Finding a project's lead:** run `python3 .claude/skills/kit-sync/find-leads.py` with the
+  ListAgents output (kit-sync step 3). Never decide who is open by eye.
 - **Updating the kit from GitHub** (`git pull`) changes only this folder. Bringing the changes
   into existing projects is a kit-sync, with the user's OK.
 

@@ -5,11 +5,13 @@ description: Comb GitHub for repositories, plugins, tools, examples and librarie
 
 # GitHub research
 
-The general method (depth, sub-questions, stop rule, checking, report) is in the `research` skill.
-This skill is the GitHub part. Needs `gh` installed and logged in (`gh auth login`); if it isn't, say so and stop.
+Needs the GitHub CLI `gh`, installed and logged in (`gh auth login`); if it isn't, say so and stop.
+Before searching, write down what you're looking for and when you'll stop (e.g. "three healthy
+candidates found" or "no new names in the last three searches"). If a general research skill is
+installed, its rules on depth and checking sources apply too.
 
 ## 0. Ground rules
-- **Read only.** The login can change the user's GitHub account (it has `repo` and `workflow` access).
+- **Read only.** The login may be able to change the user's GitHub account.
   Use only `gh search`, `gh repo view`, `gh release list`, `gh issue list/view`, `gh pr list/view` and
   `gh api` GET calls. Never star, fork, clone into a project, comment, open issues or create anything
   unless the user asks, each time.

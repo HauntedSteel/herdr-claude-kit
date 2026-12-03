@@ -5,7 +5,7 @@ description: Save the user's work with git in plain language - explain what chan
 
 # Save work (git in plain words)
 
-The user is fairly new to git. Explain everything in everyday words, one step at a time.
+Assume the user may be new to git. Explain everything in everyday words, one step at a time.
 
 ## 1. Look first
 - Is this a git repository? (`git rev-parse --is-inside-work-tree`). If not, say so and ask

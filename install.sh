@@ -5,7 +5,7 @@
 #   1. Checks the programs the kit needs (it installs nothing itself).
 #   2. Adds one line to your shell's startup file so the `newproject` command works.
 #   3. Links the kit's skills into ~/.claude/skills (an existing skill with the same name is left alone).
-#   4. Makes local/guide-additions.md, your private additions (never uploaded).
+#   4. Makes local/guide-additions.md and local/private-words.txt, your private files (never uploaded).
 #   5. Turns on a check that stops `git push` if anything private is about to be uploaded.
 set -u
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -67,12 +67,28 @@ Read after GUIDE.md. Where they differ, this file wins. Fill in what applies, de
 EOF
   ok "made local/guide-additions.md: fill it in, or ask the projects manager to"
 fi
+if [ -f "$KIT/local/private-words.txt" ]; then
+  ok "local/private-words.txt exists"
+else
+  cat > "$KIT/local/private-words.txt" <<'EOF'
+# Your private words, one per line (case doesn't matter). If you ever push this kit to GitHub,
+# the upload guard stops any push that has one of them in a file, a file name, a commit message,
+# a tag, or a commit's name, email or time zone. Lines starting with # are notes.
+# Add e.g. your real name, your email, your computer's name, your project names, and your
+# time zone as git writes it (e.g. +0530; see `git log -1 --format=%ad`).
+EOF
+  ok "made local/private-words.txt: add your private words to it"
+fi
 
 echo "5. Upload guard"
 if [ -d "$KIT/.git" ]; then
   hook="$KIT/.git/hooks/pre-push"
-  printf '#!/bin/sh\nexec bash "%s/scripts/check-public.sh"\n' "$KIT" > "$hook" && chmod +x "$hook" \
-    && ok "git push now runs scripts/check-public.sh first"
+  if [ -e "$hook" ] && ! grep -q "scripts/check-public.sh" "$hook"; then
+    note "you already have a pre-push hook, left it alone. Add this line to it: bash \"$KIT/scripts/check-public.sh\""
+  else
+    printf '#!/bin/sh\nexec bash "%s/scripts/check-public.sh"\n' "$KIT" > "$hook" && chmod +x "$hook" \
+      && ok "git push now runs scripts/check-public.sh first"
+  fi
 else
   note "not a git folder, skipped"
 fi

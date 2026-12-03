@@ -20,6 +20,11 @@ List the projects: `ls -d ../*/claude-kit/WORKFLOW.md`. In each project, these f
 - `claude-kit/WORKFLOW.md`
 - `.claude/hooks/check_owner.py` and `.claude/hooks/test_check_owner.sh`
 - `claude-kit/bin/kit-lib.sh`, `kit-start`, `kit-task`, `kit-wait`
+- `claude-kit/templates/*` (projects copy them into role files and briefs, but don't edit the
+  templates themselves). Older projects may still have earlier versions: bring them up to date in
+  a sync, with the user's OK.
+
+Not synced: `claude-kit/extras/` (optional; projects that don't need it delete it).
 
 Role files, `CLAUDE.md`, `settings.json` and `roles.json` in projects are customized: edit them,
 never overwrite. The user's personal rules go in `local/guide-additions.md`, never in the kit.

@@ -1,43 +1,56 @@
 #!/usr/bin/env bash
 # Upload guard: run by `git push` (install.sh turns it on) or by hand: bash scripts/check-public.sh
-# Stops the push if anything private would go to GitHub:
-#   - any file under local/ in the commits being pushed
-#   - any word from local/private-words.txt (one per line: your name, email, paths, project names...)
-#     in the files or the author/committer lines of those commits
+# Stops the push if anything private would go to GitHub, in the commits (and tags) being pushed:
+#   - any file under local/
+#   - any word from local/private-words.txt (one per line; lines starting with # are notes) in:
+#     file contents, file names, commit messages, author/committer names, emails and time zones
+#     (e.g. a time zone like "+0530"), and tag messages
 # The word list itself lives in local/, so it is never uploaded either.
 set -u
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$KIT" || exit 1
-words="$KIT/local/private-words.txt"
 z=0000000000000000000000000000000000000000
+patterns="$(mktemp)"; trap 'rm -f "$patterns"' EXIT
+grep -v -e '^\s*$' -e '^\s*#' "$KIT/local/private-words.txt" 2>/dev/null > "$patterns"
+has_words() { [ -s "$patterns" ]; }
+private() { grep -i -F -f "$patterns"; }        # reads text, prints the lines with a private word
 
 # Which commits? From git push: the refs arrive on stdin. By hand: everything not yet on a remote.
-commits=""
+commits=""; tags=""
 if [ ! -t 0 ]; then
   while read -r -t 5 _lref lsha _rref rsha; do
     [ "$lsha" = "$z" ] && continue                         # deleting a remote branch
+    [ "$(git cat-file -t "$lsha" 2>/dev/null)" = tag ] && tags="$tags $lsha"
     if [ "$rsha" = "$z" ]; then commits="$commits $(git rev-list "$lsha" --not --remotes)"
     else commits="$commits $(git rev-list "$rsha..$lsha")"; fi
   done
 fi
 # Run by hand (or no refs given): check everything not yet on a remote.
-[ -n "${commits// /}" ] || commits="$(git rev-list HEAD --not --remotes)"
-[ -n "${commits// /}" ] || { echo "check-public: nothing new to check."; exit 0; }
+[ -n "${commits// /}${tags// /}" ] || commits="$(git rev-list HEAD --not --remotes)"
+[ -n "${commits// /}${tags// /}" ] || { echo "check-public: nothing new to check."; exit 0; }
 
 bad=0
+flag() { echo "check-public: $1"; [ -n "${2:-}" ] && printf '%s\n' "$2" | head -10 | sed 's/^/    /'; bad=1; }
 for c in $commits; do
-  if git ls-tree -r --name-only "$c" | grep -q '^local/'; then
-    echo "check-public: commit ${c:0:7} contains local/ files"; bad=1
-  fi
-  if [ -s "$words" ]; then
-    hits=$(git grep -I -i -n -F -f <(grep -v '^\s*$' "$words") "$c" 2>/dev/null | head -20)
-    [ -n "$hits" ] && { echo "check-public: private words in commit ${c:0:7}:"; echo "$hits"; bad=1; }
-    who=$(git log -1 --format='%an <%ae> / %cn <%ce>' "$c")
-    if printf '%s\n' "$who" | grep -q -i -F -f <(grep -v '^\s*$' "$words"); then
-      echo "check-public: commit ${c:0:7} is signed with a private name or email: $who"; bad=1
-    fi
-  fi
+  id="commit ${c:0:7}"
+  names="$(git ls-tree -r --name-only "$c")"
+  printf '%s\n' "$names" | grep -q '^local/' && flag "$id contains local/ files"
+  has_words || continue
+  hits="$(git grep -I -i -n -F -f "$patterns" "$c" 2>/dev/null)"
+  [ -n "$hits" ] && flag "private words in the files of $id:" "$hits"
+  hits="$(printf '%s\n' "$names" | private)"
+  [ -n "$hits" ] && flag "private words in file names of $id:" "$hits"
+  hits="$(git log -1 --format=%B "$c" | private)"
+  [ -n "$hits" ] && flag "private words in the message of $id:" "$hits"
+  who="$(git log -1 --format='%an <%ae> %ad / %cn <%ce> %cd' --date=iso "$c")"
+  printf '%s\n' "$who" | private >/dev/null && flag "$id is signed with a private name, email or time zone: $who"
 done
-[ -s "$words" ] || echo "check-public: note: no local/private-words.txt, so only local/ was checked."
+for t in $tags; do
+  has_words || break
+  hits="$(git cat-file -p "$t" | private)"
+  [ -n "$hits" ] && flag "private words in tag ${t:0:7}:" "$hits"
+done
+has_words || echo "check-public: note: local/private-words.txt is empty or missing, so only local/ was checked."
 if [ "$bad" = 1 ]; then echo "check-public: push stopped. Nothing was uploaded."; exit 1; fi
-echo "check-public: $(echo $commits | wc -w | tr -d ' ') commit(s) checked, nothing private found."
+n=$(echo $commits $tags | wc -w | tr -d ' ')
+echo "check-public: $n commit(s)/tag(s) checked, nothing private found."

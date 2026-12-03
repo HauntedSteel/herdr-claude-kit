@@ -120,7 +120,7 @@ the kit folder if it exists:** the user's own preferences and tools. It wins whe
    change there.
 6. **Roles:** for each role, copy `claude-kit/templates/maker-role.md` or
    `claude-kit/templates/checker-role.md` to `.claude/agents/<role>.md` and fill it in. List
-   each role's files in `.claude/roles.json` (delete the example `maker`/`checker` entries).
+   each role's files in `.claude/roles.json` (delete the example `xx-maker`/`xx-checker` entries).
    **The role name must be identical in three places:** the roles.json key, the file name and
    the `name:` line. Use lowercase-with-dashes, max 32 characters. A mismatch blocks that agent
    from everything. **Every role name starts with the project prefix** (2–4 letters picked with
@@ -179,7 +179,7 @@ Ideas that worked well:
 | Tool | What it's for | Notes |
 |---|---|---|
 | **Claude Code** | The lead and every agent | Agents start with `claude --agent <role>` |
-| **Herdr app** with **herdr-core** (`hc`) | Runs the lead and the agents in their own tabs | The `claude-kit/bin/kit-*` scripts use `hc` for starting, tasks and waiting (`claude-kit/WORKFLOW.md` section 8). Herdr TUI (the older `herdr` program) is a different program and isn't used |
+| **Herdr app** with **herdr-core** (`hc`) | Runs the lead and the agents in their own tabs | The `claude-kit/bin/kit-*` scripts use `hc` for starting, tasks and waiting (`claude-kit/WORKFLOW.md` section 8). Herdr TUI (the `herdr` program) is a separate program and isn't used |
 | **Python 3** | The safety hook and small scripts | |
 | **git** | The save history of every project | |
 | A browser tool for agents (e.g. Playwright MCP) | Checking pages, apps and live links | Recommended, not required. Add it to `agent_tools` in each project that needs it |
