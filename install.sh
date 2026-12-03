@@ -79,7 +79,8 @@ else
 # the upload guard stops any push that has one of them in a file, a file name, a commit message,
 # a tag, or a commit's name, email or time zone. Lines starting with # are notes.
 # Add e.g. your real name, your email, your computer's name, your project names, and your
-# time zone as git writes it (e.g. +0530; see `git log -1 --format=%ad`).
+# time zone as git writes it (+HHMM or -HHMM; see `git log -1 --format=%ad`). If you add it,
+# commit with: TZ=UTC0 git commit ...  (so your commits are written in UTC instead).
 EOF
   ok "made local/private-words.txt: add your private words to it"
 fi

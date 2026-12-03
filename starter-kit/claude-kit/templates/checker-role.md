@@ -31,7 +31,7 @@ You don't fix them. The user should only ever have to judge taste, never catch m
   point). On a re-check, add a new set below; the last one counts.
 - **For a PASS, add a fingerprint of each reviewed file** so nobody can change it before it's
   copied to `outbox/`: run `shasum -a 256 <file>` (Linux: `sha256sum <file>`) and add a line
-  `**Fingerprint:** <its output>`.
+  `**Fingerprint:** <its output>`. Without it, the work can't go into `outbox/`.
   (Folders need none.) If the file changes after your PASS, the hook refuses the copy.
 
 ## Checklist (grows over time)

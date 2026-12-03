@@ -16,8 +16,9 @@ your projects folder/
 - **You plan with the lead first,** one question at a time. Nothing gets built until you say go.
 - **Every piece of work is a written brief** to one agent, and comes back as a result file.
 - **Nothing reaches you unchecked.** A checker reviews every draft, and only work with a passing
-  review goes to `outbox/`, your shelf. The safety hook enforces this against slips; it can't stop
-  a lead that deliberately fakes a review.
+  review goes to `outbox/`, your shelf. The safety hook enforces this against most slips: tools
+  that write through their own options (such as `pandoc -o` or a script) aren't seen, and it can't
+  stop a lead that deliberately fakes a review.
 - **A safety hook** stops agents from changing files that aren't theirs, and blocks their
   connectors (MCP tools) except the ones you allow, so your mail, calendar or drive connectors are
   off limits to them. Shell commands are checked on a best-effort basis: an agent could still use
@@ -86,7 +87,18 @@ Ask the projects manager to fill it in with you.
 If you push your copy of the kit to GitHub (for example, to share your own changes), list your
 name, email, project names and so on in `local/private-words.txt`: the upload guard then stops any
 push that contains one of them. It doesn't look inside images or PDFs, so check those yourself
-before adding them.
+before adding them. Words match inside longer words too, so avoid very short ones.
+- **Your time zone** (as git writes it, e.g. `+0100`) is worth listing, because every commit
+  records it. Then make your commits with `TZ=UTC0 git commit …` so they're written in UTC.
+- **Before making a repo public,** run `bash scripts/check-public.sh --all`: it checks every commit
+  on your branch, including ones already uploaded (a normal push only checks new ones).
+- The guard runs as git's pre-push hook. If you've set a global `core.hooksPath` (some tools do),
+  git won't run it: add `bash "<kit folder>/scripts/check-public.sh" "$@"` to that hook yourself.
+- If your zsh uses `ZDOTDIR`, move the `newproject` line `install.sh` added to `~/.zshrc` into your
+  own `.zshrc`.
+
+Leads can read and change the kit folder (they're started with access to it, to read the guide).
+That changes go through the projects manager is a rule they follow, not something the hook enforces.
 
 ## Updating
 `git pull` in this folder updates the kit. Then ask the projects manager to bring the change

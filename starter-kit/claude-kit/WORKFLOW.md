@@ -219,15 +219,18 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
 - Everyone may add to `claude-kit/STATUS.md` and `claude-kit/QUESTIONS.md` and write their own result files.
 - **outbox/ needs a PASS on file, for everyone including the lead.** The hook lets work into
   `outbox/` only if a checker's result file ends with `**Verdict:** PASS` and names that work
-  under `**Reviewed:**` (the last verdict counts). List the checker roles under `"checkers"` in
+  under `**Reviewed:**` (the latest verdict on that work counts, across all results: a re-check's
+  FAIL cancels an earlier PASS). List the checker roles under `"checkers"` in
   `.claude/roles.json`: then only a result whose brief names a checker as Owner counts, so a maker
   can't pass its own work. Work goes in only as a copy (`cp` or `mv`) of the reviewed file
-  itself, unchanged since its fingerprint: nobody writes or edits inside `outbox/` directly.
+  itself, unchanged since its fingerprint (a PASS on a file without a fingerprint doesn't count):
+  nobody writes or edits inside `outbox/` directly.
   Taking things out of `outbox/` is always allowed.
   Only the lead runs git commands that change things (settings included).
 - Shell commands are checked as well as possible but not perfectly. If the hook can't tell where
   an agent's command writes (a path built with `$(...)` or an unknown `$VAR`), it blocks it: write
-  the path out plainly. Agents don't make links (`ln`) inside the project. So before every commit
+  the path out plainly. Agents don't make links (`ln`) inside the project. Tools that write through
+  their own options (`pandoc -o`, a script) aren't seen. So before every commit
   the lead runs `git status` and checks each changed file belongs to whoever should have
   changed it.
 - **A blocked edit is intended, and nobody works around it.** If a file rule or a missing tool

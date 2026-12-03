@@ -23,6 +23,7 @@ print(json.dumps(d))' "$1" "$2" "$P" "$3"; }
 B(){ "$PY" -c 'import json,sys;d={"tool_name":"Bash","cwd":sys.argv[2],"tool_input":{"command":sys.argv[1]}}
 if sys.argv[3]: d["agent_type"]=sys.argv[3]
 print(json.dumps(d))' "$1" "$P" "$2"; }
+F(){ (cd "$P" && { shasum -a 256 "$1" 2>/dev/null || sha256sum "$1"; }); }   # a fingerprint line
 
 # Who is asking
 t "" "" "$(E Edit "$P/claude-kit/PLAN.md" "")" 0                 # no role = lead
@@ -95,6 +96,28 @@ t writer "" "$(B 'git config user.name' writer)" 0
 M(){ "$PY" -c 'import json,sys;d={"tool_name":"Monitor","cwd":sys.argv[2],"tool_input":{"command":sys.argv[1]}}
 if sys.argv[3]: d["agent_type"]=sys.argv[3]
 print(json.dumps(d))' "$1" "$P" "$2"; }
+# Shell keywords and wrappers can't hide a command
+t writer "" "$(B 'if true; then rm claude-kit/PLAN.md; fi' writer)" 2
+t writer "" "$(B 'for f in a b; do rm claude-kit/PLAN.md; done' writer)" 2
+t writer "" "$(B 'time git commit -am x' writer)" 2
+t writer "" "$(B '! rm claude-kit/PLAN.md' writer)" 2
+t writer "" "$(B 'timeout 10 rm claude-kit/PLAN.md' writer)" 2
+t writer "" "$(B 'nice -n 5 rm claude-kit/PLAN.md' writer)" 2
+t writer "" "$(B 'case x in x) rm claude-kit/PLAN.md;; esac' writer)" 2
+t writer "" "$(B 'bash -c "rm claude-kit/PLAN.md"' writer)" 2
+t writer "" "$(B 'eval rm claude-kit/PLAN.md' writer)" 2
+t writer "" "$(B '(cd claude-kit && rm PLAN.md)' writer)" 2
+t writer "" "$(B 'pushd claude-kit && rm PLAN.md' writer)" 2
+t writer "" "$(B 'if [ -f drafts/a.md ]; then touch drafts/b.md; fi' writer)" 0
+# Ordinary commands that aren't blocked
+t writer "" "$(B '(cd drafts && touch b.md)' writer)" 0
+t writer "" "$(B 'pushd drafts && touch b.md && popd' writer)" 0
+t writer "" "$(B 'grep kit-task claude-kit/WORKFLOW.md' writer)" 0
+t writer "" "$(B 'git branch --show-current' writer)" 0
+t writer "" "$(B 'git branch -vv' writer)" 0
+t writer "" "$(B 'git tag --contains HEAD' writer)" 0
+t writer "" "$(B 'git branch new-idea' writer)" 2
+t writer "" "$(B 'git tag -a v1 -m x' writer)" 2
 t writer "" "$(M 'rm claude-kit/PLAN.md' writer)" 2                     # Monitor runs shell commands too
 t writer "" "$(M 'git commit -m x' writer)" 2
 t writer "" "$(M 'tail -f drafts/a.md' writer)" 0
@@ -120,6 +143,8 @@ t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 2                    # no re
 printf '**Verdict:** FAIL\n**Reviewed:** `working/page-v2.html`\n' > "$P/claude-kit/tasks/002-review.result.md"
 t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 2                    # failed
 printf '**Verdict:** FAIL\n**Reviewed:** `working/page-v2.html`\nfixed, round 2\n**Verdict:** PASS\n**Reviewed:** `working/page-v2.html`\n' > "$P/claude-kit/tasks/002-review.result.md"
+t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 2                    # PASS, but no fingerprint
+printf '**Fingerprint:** %s\n' "$(F working/page-v2.html)" >> "$P/claude-kit/tasks/002-review.result.md"
 t "" "" "$(B 'cp working/page-v2.html outbox/' "")" 0                    # latest verdict is PASS
 t "" "" "$(E Write "$P/outbox/page-v2.html" "")" 2                       # only a copy of the file goes in
 t "" "" "$(E Edit "$P/outbox/page-v2.html" "")" 2                        # no editing inside outbox/
@@ -135,7 +160,7 @@ t "" "" "$(B 'mv outbox/page-v1.html working/' "")" 0
 printf '**Verdict:** PASS\n**Reviewed:** `working/page.html`\n' > "$P/claude-kit/tasks/003-review.result.md"; echo x > "$P/working/page.html"
 t "" "" "$(B 'cp working/page.html outbox/' "")" 2
 echo x > "$P/working/v2.tex"                                              # name is only a version
-printf '**Verdict:** PASS\n**Reviewed:** `working/v2.tex`\n' > "$P/claude-kit/tasks/004-review.result.md"
+printf '**Verdict:** PASS\n**Reviewed:** `working/v2.tex`\n**Fingerprint:** %s\n' "$(F working/v2.tex)" > "$P/claude-kit/tasks/004-review.result.md"
 out=$(echo "$(B 'cp working/v2.tex outbox/' "")" | CLAUDE_PROJECT_DIR="$P" "$PY" "$HOOK" 2>&1)
 case "$out" in *paper-v2.tex*) pass=$((pass+1));; *) fail=$((fail+1)); echo "FAIL: no paper-v2.tex hint: $out";; esac
 printf -- '- `outbox/page-v1.html` -> https://claude.ai/artifact/x\n' > "$P/CLAUDE.md"
@@ -170,8 +195,17 @@ printf '# t\n**Owner:** writer\n' > "$P/claude-kit/tasks/005-make.md"
 printf '**Verdict:** PASS\n**Reviewed:** `working/page-v3.html`\n' > "$P/claude-kit/tasks/005-make.result.md"
 t "" "" "$(B 'cp working/page-v3.html outbox/' "")" 2                    # the writer's own PASS
 printf '# t\n**Owner:** checker\n' > "$P/claude-kit/tasks/006-review.md"
-printf '**Verdict:** PASS\n**Reviewed:** `working/page-v3.html`\n' > "$P/claude-kit/tasks/006-review.result.md"
+printf '**Verdict:** PASS\n**Reviewed:** `working/page-v3.html`\n**Fingerprint:** %s\n' "$(F working/page-v3.html)" > "$P/claude-kit/tasks/006-review.result.md"
 t "" "" "$(B 'cp working/page-v3.html outbox/' "")" 0                    # the checker's PASS
+# A later FAIL on the same file overrides an earlier PASS (task order, not file order)
+printf '# t\n**Owner:** checker\n' > "$P/claude-kit/tasks/010-recheck.md"
+printf '**Verdict:** FAIL\n**Reviewed:** `working/page-v3.html`\n' > "$P/claude-kit/tasks/010-recheck.result.md"
+t "" "" "$(B 'cp working/page-v3.html outbox/' "")" 2
+printf '**Verdict:** **PASS**\n**Reviewed:**\n- `working/page-v3.html`\n**Fingerprint:** %s\n' "$(F working/page-v3.html)" > "$P/claude-kit/tasks/010-recheck.result.md"
+t "" "" "$(B 'cp working/page-v3.html outbox/' "")" 0                    # bold PASS, bullet under Reviewed
+t "" "" "$(B 'cp drafts/a.md outbox/README.txt' "")" 2                   # no smuggling under the note's name
+t "" "" "$(B 'if true; then cp drafts/a.md outbox/a-v2.md; fi' "")" 2
+rm "$P/claude-kit/tasks/010-recheck.result.md"
 printf '**Verdict:** <PASS or FAIL>\n**Reviewed:** `working/page-v3.html`\n' > "$P/claude-kit/tasks/006-review.result.md"
 t "" "" "$(B 'cp working/page-v3.html outbox/' "")" 2                    # an unfilled template isn't a PASS
 "$PY" -c 'import json,sys; p=sys.argv[1]; d=json.load(open(p)); d.pop("checkers"); json.dump(d,open(p,"w"))' "$P/.claude/roles.json"

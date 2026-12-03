@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Upload guard: run by `git push` (install.sh turns it on) or by hand: bash scripts/check-public.sh
+# By hand with --all: checks every commit on the current branch, even ones already uploaded
+# (do this before making a repo public).
 # git push passes the remote's name: commits already on THAT remote are skipped, nothing else.
 # Stops the push if anything private would go to GitHub, in the commits (and tags) being pushed:
 #   - any file under local/
 #   - any word from local/private-words.txt (one per line; lines starting with # are notes) in:
 #     file contents, file names, commit messages, author/committer names, emails and time zones
-#     (e.g. a time zone like "+0530"), and tag messages
+#     (e.g. your time zone, +HHMM), and tag messages
 # The word list itself lives in local/, so it is never uploaded either.
 # Words are matched without case; spaces around them are ignored. Binary files (images, PDFs)
 # aren't searched for words, so check their metadata yourself before adding them.
@@ -21,7 +23,8 @@ private() { grep -i -F -f "$patterns"; }        # reads text, prints the lines w
 
 # Which commits? From git push: the refs arrive on stdin, and $1 is the remote's name.
 # By hand: everything not yet on a remote.
-remote="${1:-}"
+remote="${1:-}"; all=0
+[ "$remote" = --all ] && { all=1; remote=""; }
 if [ -n "$remote" ]; then known="--remotes=$remote"; else known="--remotes"; fi
 commits=""; tags=""
 if [ ! -t 0 ]; then
@@ -34,7 +37,8 @@ if [ ! -t 0 ]; then
     else commits="$commits $(git rev-list "$lsha" --not "$known")"; fi
   done
 fi
-# Run by hand (or no refs given): check everything not yet on a remote.
+# Run by hand (or no refs given): check everything not yet on a remote (--all: everything).
+[ "$all" = 1 ] && commits="$(git rev-list HEAD)"
 [ -n "${commits// /}${tags// /}" ] || commits="$(git rev-list HEAD --not --remotes)"
 [ -n "${commits// /}${tags// /}" ] || { echo "check-public: nothing new to check."; exit 0; }
 
@@ -52,7 +56,9 @@ for c in $commits; do
   hits="$(git log -1 --format=%B "$c" | private)"
   [ -n "$hits" ] && flag "private words in the message of $id:" "$hits"
   who="$(git log -1 --format='%an <%ae> %ad / %cn <%ce> %cd' --date=iso "$c")"
-  printf '%s\n' "$who" | private >/dev/null && flag "$id is signed with a private name, email or time zone: $who"
+  printf '%s\n' "$who" | private >/dev/null && flag "$id is signed with a private name, email or time zone: $who
+    (time zone? commit with TZ=UTC0 git commit ...; fix the last commit with:
+     TZ=UTC0 git commit --amend --no-edit --reset-author)"
 done
 for t in $tags; do
   has_words || break
