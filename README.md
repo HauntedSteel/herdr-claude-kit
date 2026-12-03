@@ -83,3 +83,6 @@ into your existing projects: it shows you what changes first.
 | `.claude/skills/kit-sync/` | How the manager applies a change to every project |
 | `scripts/check-public.sh` | Upload guard for your copy (stops pushes containing `local/` or your private words) |
 | `CLAUDE.md` | The projects manager's instructions |
+
+## License
+MIT. See [`LICENSE`](LICENSE).
