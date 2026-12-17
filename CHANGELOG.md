@@ -17,6 +17,8 @@ bring the changes into your existing projects (README, "Updating"). The full det
 - **Where to start the manager.** For anything across all your projects, start Claude in the kit
   folder, not the projects folder above it.
 - `install.sh` also links your private skills from `local/skills/`. Run it again after updating.
+- **Fix:** the projects manager now finds a lead you renamed (a session name with spaces, like
+  "Arknights project setup and planning"). Before, it wrongly said the name wasn't listed.
 
 ## 2026-12-03: first release
 - The starter kit: a lead and a team of makers and checkers for each project, each in its own

@@ -15,7 +15,7 @@ another project's, e.g. the manager session itself showed up under another proje
   A candidate is a running lead only if Claude Code runs in it now (agent "claude-code").
   If it shows "zsh", the lead's Claude has ended there.
 The lead's session name is read from the "**Lead session name:**" line of claude-kit/HANDOFF.md.
-With ListAgents on stdin, that name is matched exactly (as a whole word) against the listing.
+With ListAgents on stdin, that name is matched exactly (the whole name) against the listing.
 """
 import glob, json, os, re, subprocess, sys
 
@@ -30,7 +30,9 @@ except (OSError, ValueError, AttributeError) as e:
 by_addr = {t["address"]: t for t in terms}
 import select
 listing = sys.stdin.read() if not sys.stdin.isatty() and select.select([sys.stdin], [], [], 1)[0] else ""
-listed = set(re.findall(r"^\s*([a-z0-9][a-z0-9-]*-[0-9a-f]{2})\b", listing, re.M))
+# Each session row is "  <name> [ref]  ·  ...". Names can have spaces and capitals when the
+# user renamed the session, so take everything before the " [ref]" or the first " · ".
+listed = {n.strip() for n in re.findall(r"^[ \t]+(\S.*?)(?:\s+\[[0-9a-f]+\])?\s+·", listing, re.M)}
 
 def state(t):
     s = t.get("status"); s = s.get("state") if isinstance(s, dict) else s
