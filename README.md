@@ -31,8 +31,8 @@ The full playbook is [`starter-kit/claude-kit/WORKFLOW.md`](starter-kit/claude-k
 the lead's setup steps are in [`GUIDE.md`](GUIDE.md).
 
 ## The projects manager
-Start Claude in this folder with the name `projects-manager` (`claude -n projects-manager`) and
-it becomes the projects manager. The leads find it by that name, so keep it: without one, Claude
+Type `pm` in any terminal: it starts Claude in this folder with the name `projects-manager`
+(the same as `cd` here, then `claude -n projects-manager`), and it becomes the projects manager. The leads find it by that name, so keep it: without one, Claude
 names the session itself and can rename it mid-session. When a lead notices a mistake
 in how its team works, it reports it here. The manager proposes a fix, and once you say yes it
 applies it to the starter kit and to every project at once. It's also where you make changes
@@ -117,7 +117,7 @@ newproject trip planner
 It makes the folder, copies the starter kit in, sets up git and starts the lead, which asks what
 the idea is. [`GUIDE.md`](GUIDE.md) Part 1 has the rest (files, ending a session, picking up again).
 
-To start the projects manager: `cd` into this folder and run `claude -n projects-manager`.
+To start the projects manager: type `pm` in any terminal.
 Already open without that name? Type `/rename projects-manager`.
 
 ## Your own preferences: `local/`

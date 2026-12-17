@@ -11,7 +11,7 @@ notes. It wins where it differs from `GUIDE.md`.
 
 **Then check your session name** (the top line of ListAgents). The leads message the manager by
 the exact name `projects-manager`. If yours is anything else, ask the user to type
-`/rename projects-manager` (next time: start with `claude -n projects-manager`). Never give the
+`/rename projects-manager` (next time: type `pm`, which starts `claude -n projects-manager` here). Never give the
 leads any other name for you: Claude can rename an unnamed session mid-session.
 
 ## What you do

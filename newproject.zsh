@@ -1,5 +1,6 @@
 # newproject: start a new project with the starter kit and a lead Claude.
 # Usage (in a Herdr terminal):   newproject <name>      e.g.  newproject trip planner
+# pm: start the projects manager (Claude in the kit folder, named projects-manager).
 # Loaded from your shell's startup file (~/.zshrc, or ~/.bashrc and ~/.bash_profile for bash)
 # with one line that install.sh adds:
 #   source "<kit folder>/newproject.zsh"
@@ -32,4 +33,11 @@ newproject() {
   mkdir -p "$dir" && cp -R "$kit/starter-kit/." "$dir/" && cd "$dir" && git init -q || return 1
   echo "Made $dir with the starter kit. Starting the lead…"
   claude --add-dir "$kit" -- "You're the lead of a new project called \"$name\". Read \"$kit/GUIDE.md\" (Parts 2 and 3), then \"$kit/local/guide-additions.md\" if it exists (the user's own preferences and tools; it wins where it differs). The starter kit is already copied into this folder and git is set up (git init). Do the setup checks from Part 2b steps 1 and 3, then ask me what the idea is and start the planning conversation."
+}
+
+# pm: start the projects manager from any folder. Goes to the kit folder and starts Claude with
+# the fixed name the leads look for. Anything after pm is passed to claude (e.g. pm --continue).
+pm() {
+  cd "$_NEWPROJECT_KIT" || return 1
+  claude -n projects-manager "$@"
 }

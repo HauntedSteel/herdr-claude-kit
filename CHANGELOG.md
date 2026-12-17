@@ -5,6 +5,8 @@ bring the changes into your existing projects (README, "Updating"). The full det
 [commit history](https://github.com/HauntedSteel/herdr-claude-kit/commits/main).
 
 ## 2026-12-17
+- **`pm` starts the projects manager.** Type `pm` in any terminal instead of going to the kit
+  folder and typing `claude -n projects-manager`. Open a new terminal (or run `source ~/.zshrc`) after updating.
 - **Plans cover the full scope.** A lead plans everything you asked for, even if it looks too
   big, and says so. Cutting scope is your decision, never the lead's.
 - **Better-looking, better-written pages.** For projects that publish pages: a new page-rules
