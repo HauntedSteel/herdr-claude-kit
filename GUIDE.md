@@ -78,8 +78,7 @@ the kit folder if it exists:** the user's own preferences and tools. It wins whe
   enough for every project, and report it to the projects manager (next point) with their OK.
 - **Report workflow hiccups to the projects manager straight away, unasked.** A hiccup is a
   mistake in how the lead or the team works, not in the content. If a projects manager session
-  is open (the session working in the kit folder; ListAgents names it after that folder), send
-  it: what happened, the user's words, the likely cause and a suggested fix, and ask for a
+  is open (ListAgents lists it by the exact name `projects-manager`), send it: what happened, the user's words, the likely cause and a suggested fix, and ask for a
   proposal the user can approve. Changes to this guide and the starter kit are made there, not
   by the project lead. If no manager session is open, remind the user to raise it there later.
 - Visual work: check what's actually drawn (box-shadow frames, outlines, layer order), check

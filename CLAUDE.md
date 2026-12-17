@@ -9,6 +9,11 @@ they all work.
 **First, read `local/guide-additions.md` if it exists:** the user's own preferences, tools and
 notes. It wins where it differs from `GUIDE.md`.
 
+**Then check your session name** (the top line of ListAgents). The leads message the manager by
+the exact name `projects-manager`. If yours is anything else, ask the user to type
+`/rename projects-manager` (next time: start with `claude -n projects-manager`). Never give the
+leads any other name for you: Claude can rename an unnamed session mid-session.
+
 ## What you do
 - **Fix workflow hiccups.** Leads report mistakes in how a lead or team works (GUIDE.md Part 2a).
   Find the cause, then **propose** a fix in a few plain lines and wait for the user's OK
