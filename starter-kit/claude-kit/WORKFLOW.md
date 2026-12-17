@@ -55,6 +55,7 @@ Lessons from earlier projects are noted in brackets so you can see why a rule ex
 inbox/                                      things coming in; the lead files them into working/ (not in git)
 working/                                    everything in progress + reference material, in topic folders
 outbox/                                     the user's shelf: checked things they will open themselves
+outbox/links.md                             the links the user will open (only the lead edits it)
 claude-kit/                                 the team's records and playbook (the user rarely needs it)
 claude-kit/tasks/NNN-short-name.md          brief, written by the lead
 claude-kit/tasks/NNN-short-name.result.md   result, written by the agent who did it
@@ -125,9 +126,17 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
   in the same step, and the lead checks the publish result names that link and a new version.
   (No read-back by eye: the published page adds its own wrapper, so a comparison would never
   match exactly.) The STATUS line says so (e.g. "published refresher-v2.html, passed in task 003,
-  to <link>"). Links are listed in `CLAUDE.md` under "Project links", each with the `working/`
-  file it comes from, which the lead keeps current.
+  to <link>"). The link goes in `outbox/links.md` (next point).
   [The user asked for a published page's file to be taken out of outbox/: they open the link.]
+- **`outbox/links.md` lists every link the user will open**, one line each: name, link, what it
+  is. Links to things the team made (published pages, shared docs) go in only once a checker has
+  passed that exact version, and their line also names the passing task and the `working/` file
+  it comes from (e.g. "Refresher: <link>, the paper explained; passed in task 003, from
+  working/pages/refresher-v2.html"). Links to finished work that already exists (e.g. the user's
+  own documents) and outside reference links go in without a check. Only the lead edits it, and
+  names each link it adds in one line, as with files. Links only the team needs (folder IDs,
+  source datasets) stay in `CLAUDE.md` under "Project links".
+  [Links the user opens had no place in outbox/, so they couldn't find them in one place.]
 - **Published pages** (if you publish pages). Before the first page, the lead copies
   `claude-kit/templates/page-rules.md` to `claude-kit/page-rules.md`: the rules every page must
   meet, plus room for this project's own. The page's brief says who will read it and what they
@@ -160,7 +169,7 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
    removes that copy straight away (the `working/` version stays) and tells the user in one line.
    It goes back in once it passes. An older version that passed stays (v2 stays while v3 fails).
    If a published page fails a later check, its link still shows the failed version: the lead
-   says so in one line, and republishes once the fixed version passes. Links are never deleted
+   takes its line out of `outbox/links.md` (the link itself stays), says so in one line, and republishes once the fixed version passes. Links are never deleted
    without the user asking.
    [An unchecked page sat in outbox/ through a failed review and a full fix cycle. The user
    asked why v1 was still there.]
@@ -249,7 +258,9 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
   `.claude/roles.json`: then only a result whose brief names a checker as Owner counts, so a maker
   can't pass its own work. Work goes in only as a copy (`cp` or `mv`) of the reviewed file
   itself, unchanged since its fingerprint (a PASS on a file without a fingerprint doesn't count):
-  nobody writes or edits inside `outbox/` directly.
+  nobody writes or edits inside `outbox/` directly. The exceptions are `outbox/links.md` and
+  `outbox/README.txt`, which the lead edits directly (the hook can't check a link, so the lead
+  follows section 3 for each line).
   Taking things out of `outbox/` is always allowed.
   Only the lead runs git commands that change things (settings included).
 - Shell commands are checked as well as possible but not perfectly. If the hook can't tell where

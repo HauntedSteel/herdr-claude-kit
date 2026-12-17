@@ -17,7 +17,7 @@ your projects folder/
 - **Every piece of work is a written brief** to one agent, and comes back as a result file.
 - **Nothing reaches you unchecked.** A checker reviews every draft. Only work with a passing
   review, and only things you'll open yourself, go to `outbox/`, your shelf (team notes stay in
-  `working/`). The safety hook enforces this against most slips: tools
+  `working/`). Links you open, such as published pages, are listed in `outbox/links.md`. The safety hook enforces this against most slips: tools
   that write through their own options (such as `pandoc -o` or a script) aren't seen, and it can't
   stop a lead that deliberately fakes a review.
 - **A safety hook** stops agents from changing files that aren't theirs, and blocks their

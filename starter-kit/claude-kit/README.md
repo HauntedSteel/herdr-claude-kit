@@ -20,7 +20,7 @@ running the team is in `claude-kit/`.
 | `.claude/agents/` | Role files go here (`<role>.md`); start agents with `claude --agent <role>` |
 | `inbox/` | Things coming in from you. The lead files them into `working/` |
 | `working/` | Everything in progress, plus reference material, in topic folders |
-| `outbox/` | Your shelf: everything checked that you will open yourself (read, choose from or use). It goes there automatically. Team notes stay in `working/` |
+| `outbox/` | Your shelf: everything checked that you will open yourself (read, choose from or use). It goes there automatically. Team notes stay in `working/`. Links you open are in `outbox/links.md` |
 | `claude-kit/WORKFLOW.md` | The playbook: review gate, briefs, handoffs, Herdr commands |
 | `claude-kit/PLAN.md` | Template for the approved plan (goal, roles, folders, what "checked" means) |
 | `claude-kit/HANDOFF.md` | Where things stand, for the next lead session |

@@ -154,6 +154,10 @@ t "" "" "$(B 'cp working/page-v2.html outbox/other-v2.html' "")" 2       # not t
 t "" "" "$(B 'ln -s ../working/page-v2.html outbox/' "")" 2              # a link isn't a copy
 t "" "" "$(B 'cp working/page-v2.html $(pwd)/outbox/' "")" 2             # guard can't see where
 t "" "" "$(E Write "$P/outbox/README.txt" "")" 0
+t "" "" "$(E Edit "$P/outbox/links.md" "")" 0                            # the lead keeps the links list
+t "" "" "$(B 'echo "- Page: https://example.com" >> outbox/links.md' "")" 0
+t writer "" "$(E Edit "$P/outbox/links.md" writer)" 2                    # ...agents can't
+t "" "" "$(B 'cp working/page-v2.html outbox/links.md' "")" 2            # not a way to sneak a file in
 t "" "" "$(B 'rm outbox/page-v1.html' "")" 0                             # removing is fine
 t "" "" "$(B 'mv outbox/page-v1.html working/' "")" 0
 # outbox/ names need a version number; a linked file gets a republish reminder

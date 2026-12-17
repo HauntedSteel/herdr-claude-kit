@@ -5,6 +5,9 @@ bring the changes into your existing projects (README, "Updating"). The full det
 [commit history](https://github.com/HauntedSteel/herdr-claude-kit/commits/main).
 
 ## 2026-12-17
+- **Your links are in `outbox/links.md`.** Published pages, shared documents and useful outside
+  links, one line each. Links to the team's own work are added only after they pass a check.
+  Links only the team needs stay in the project's `CLAUDE.md`.
 - **outbox/ only holds what you'll open yourself.** Checked research notes, data and source files
   and copies of things you already have now stay in `working/`. Published pages are opened by
   their link, so their files stay in `working/` too. The lead names each file it adds to outbox/.

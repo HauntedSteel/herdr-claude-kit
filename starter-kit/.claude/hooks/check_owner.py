@@ -11,7 +11,8 @@ Which files each role may change is listed in .claude/roles.json (edit that, not
 outbox/: nobody may put work there (the lead included) unless a checker's result file ends
 with **Verdict:** PASS and names it under **Reviewed:**, and its name carries a version number
 (-v2). Work goes in only as a copy (cp or mv) of the reviewed file itself, unchanged since its
-fingerprint (required for files), and only if no later result failed it; nobody writes or edits inside outbox/ directly. If CLAUDE.md lists a link for it,
+fingerprint (required for files), and only if no later result failed it; nobody writes or edits inside outbox/ directly,
+except the lead's outbox/links.md and README.txt (outbox/ belongs to the lead in roles.json). If CLAUDE.md lists a link for it,
 the lead gets a republish reminder. Taking things out is always fine.
 Connectors (MCP tools): agents and helpers may use only the ones in roles.json
 "agent_tools" (default: none; the lead adds the team's tools during planning). The user's own
@@ -456,7 +457,7 @@ def main(data):
                   "lead (see your role file).")
     for r, src in found:  # outbox/ only takes work a checker passed (taking things out is fine)
         name = r.split("/")[1] if r.startswith("outbox/") else ""
-        if not name or r in gone or (name in ("README.txt", ".gitkeep") and src is None):
+        if not name or r in gone or (name in ("README.txt", "links.md", ".gitkeep") and src is None):
             continue  # removing, or the folder's own note written directly
         if src is None or src in (UNKNOWN, None):
             block(f"Blocked: '{r}' can only be filled by copying the reviewed file itself "
@@ -481,7 +482,7 @@ def main(data):
     notes = []
     for r in paths:
         name = r.split("/")[1] if r.startswith("outbox/") and r.count("/") >= 1 else ""
-        if not name or r in gone or name in ("README.txt", ".gitkeep"):
+        if not name or r in gone or name in ("README.txt", "links.md", ".gitkeep"):
             continue
         if not re.search(r"-v\d+(\.[^/]*)?$", name):
             stem, ext = os.path.splitext(name)
