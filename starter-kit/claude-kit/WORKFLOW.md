@@ -181,6 +181,11 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
     [A maker was asked to add a section to a README while a checker was reviewing it.]
   - **Any new script** is tried once before relying on it.
     [Herdr's `hc get --json` status changed shape and a wait loop stopped early.]
+- **Relay the user's answers in their own words**, quoted, with any summary beside the quote,
+  not instead of it. [A lead turned "the previous 12 or 13 episodes" into "Episodes 2–12" and
+  dropped Episode 0. The user caught it.] When turning an answer into a brief, check it against
+  the plan's goals as well. [The same lead listed only the hard modes as "story targets" and left
+  out the four main story episodes the user still had to play. The checker caught it.]
 - **Keep the user posted unprompted:** done, stuck, needs a decision.
 - **Check before acting.** Text sitting in an agent's input box (`❯ …`) is not a message from the
   user. (`kit-task` checks the agent is idle before sending.)

@@ -20,6 +20,8 @@ bring the changes into your existing projects (README, "Updating"). The full det
 - **Start the projects manager with a fixed name:** `claude -n projects-manager` (or type
   `/rename projects-manager` in an open one). Leads now look for that name. Before, they looked
   for the folder's name, which Claude can change mid-session, and then couldn't reach the manager.
+- **Leads relay your answers in your own words,** quoted, and check a brief against the plan's
+  goals. Twice a lead's paraphrase changed what you meant or left out a goal.
 - **Fix:** the projects manager now finds a lead you renamed (a session name with spaces, like
   "Arknights project setup and planning"). Before, it wrongly said the name wasn't listed.
 
