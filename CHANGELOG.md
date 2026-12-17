@@ -5,6 +5,10 @@ bring the changes into your existing projects (README, "Updating"). The full det
 [commit history](https://github.com/HauntedSteel/herdr-claude-kit/commits/main).
 
 ## 2026-12-17
+- **Better-looking, better-written pages.** For projects that publish pages: a new page-rules
+  template (`claude-kit/templates/page-rules.md`); page makers use a design skill and a writing
+  skill if one is installed (README lists two free ones); checkers flag pages that look generic
+  or read like AI.
 - **Overview of all your projects.** Ask the projects manager "where is everything?" for a short
   summary of every project: where it stands, what's next and what's waiting on you. It only reads.
 - **New `research` skill.** Teaches every lead and agent how to research: pick a depth, use the

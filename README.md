@@ -90,6 +90,15 @@ Run each line once in a terminal; `-s user` makes the tool work in every project
   Part 2b step 6). For reddit, add only its read tools: `mcp__reddit__get_*`,
   `mcp__reddit__search_reddit`, `mcp__reddit__browse_subreddit`.
 
+**For projects that publish pages,** two free skills help pages look designed and read like a
+person wrote them. The playbook tells page makers to use them when they're installed. Type these
+lines in Claude (not the terminal), then restart Claude:
+
+| Skill | What it adds | Install |
+|---|---|---|
+| **frontend-design** (Anthropic) | The look: type, color, layout | `/plugin install frontend-design@claude-plugins-official` |
+| **humanizer** ([blader/humanizer](https://github.com/blader/humanizer)) | The writing: removes signs of AI text | `/plugin marketplace add blader/humanizer`, then `/plugin install humanizer@humanizer` |
+
 ## Install
 ```sh
 mkdir -p ~/Projects && cd ~/Projects   # your projects folder: new projects are made next to the kit

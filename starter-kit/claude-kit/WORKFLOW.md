@@ -117,6 +117,15 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
   adds its own wrapper, so a comparison would never match exactly.) The STATUS line says so (e.g.
   "copied refresher-v2.html to outbox/, passed in task 003, republished to <link>"). Links are
   listed in `CLAUDE.md` under "Project links", which the lead keeps current.
+- **Published pages** (if you publish pages). Before the first page, the lead copies
+  `claude-kit/templates/page-rules.md` to `claude-kit/page-rules.md`: the rules every page must
+  meet, plus room for this project's own. The page's brief says who will read it and what they
+  should do after reading it. The maker uses one design skill for the look, if one is installed
+  (only one, because their rules clash), and a writing skill such as humanizer for the words,
+  told to use only the facts it was given. The checker opens the page at phone width and at
+  desktop width, in light and dark. A broken page rule is **Must fix**. A page that looks generic
+  or reads like AI is **Should fix**.
+  [A page passed its check, and the user found its look, writing and structure "kind of meh".]
 
 ## 4. The review gate (the most important rule)
 1. Every draft passes a checker before the user sees it. The user judges taste only.
