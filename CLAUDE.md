@@ -17,7 +17,8 @@ notes. It wins where it differs from `GUIDE.md`.
 - **Make changes across all projects:** a new rule, a tool every team should get, an updated
   script. Same route: propose, get an OK, kit-sync.
 - **Keep the guide and the kit honest.** When a change makes a sentence in `GUIDE.md`,
-  `README.md` or the starter kit wrong, fix it in the same change.
+  `README.md` or the starter kit wrong, fix it in the same change. Add a plain line for anything
+  a user would notice to `CHANGELOG.md`, under the day's date, newest first.
 - **Answer "how do I…" questions** about the setup, from these files, not from memory.
 - **Give an overview of all projects** when asked: where each stands, what's next, what's waiting
   on the user. Read-only, with the `overview` skill. The leads still run their own projects.
@@ -42,6 +43,7 @@ notes. It wins where it differs from `GUIDE.md`.
 | File | What it is |
 |---|---|
 | `README.md` | For people: what the kit is, install, first project |
+| `CHANGELOG.md` | What's new in each update, in plain words |
 | `GUIDE.md` | What every new lead reads: setup and how to run the team |
 | `starter-kit/` | Copied into each new project. `claude-kit/WORKFLOW.md` in it is the playbook |
 | `newproject.zsh` | The `newproject <name>` command (zsh and bash) |

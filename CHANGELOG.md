@@ -1,0 +1,29 @@
+# What's new
+
+Newest first. To get an update: `git pull` in the kit folder, then ask the projects manager to
+bring the changes into your existing projects (README, "Updating"). The full detail is in the
+[commit history](https://github.com/HauntedSteel/herdr-claude-kit/commits/main).
+
+## 2026-12-17
+- **Overview of all your projects.** Ask the projects manager "where is everything?" for a short
+  summary of every project: where it stands, what's next and what's waiting on you. It only reads.
+- **New `research` skill.** Teaches every lead and agent how to research: pick a depth, use the
+  cheapest tool that can do the job, check sources are current and original, keep notes, and split
+  big research between researchers. Your own tools and lessons can go in a private
+  `research-local` skill in `local/skills/`.
+- **Free research setup, strongly recommended.** README has a new section with one-line installs
+  for Exa, Jina, Firecrawl, youtube-transcript and reddit: much better search, page reading, PDFs,
+  papers, YouTube and Reddit than Claude's built-in tools, all free.
+- **Where to start the manager.** For anything across all your projects, start Claude in the kit
+  folder, not the projects folder above it.
+- `install.sh` also links your private skills from `local/skills/`. Run it again after updating.
+
+## 2026-12-03: first release
+- The starter kit: a lead and a team of makers and checkers for each project, each in its own
+  Herdr tab, with task briefs, a review gate and handoff notes.
+- The projects manager, which keeps every project's rules in step.
+- A safety hook that keeps each agent to its own files, and only lets checked work into `outbox/`
+  (only a listed checker's PASS counts, and a later FAIL cancels it).
+- An upload guard that stops a push containing your private files or words.
+- Shared skills: `handoff`, `save-work`, `proofread`, `github-research`.
+- MIT license.

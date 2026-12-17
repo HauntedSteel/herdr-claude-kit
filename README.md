@@ -132,11 +132,13 @@ That changes go through the projects manager is a rule they follow, not somethin
 
 ## Updating
 `git pull` in this folder updates the kit. Then ask the projects manager to bring the change
-into your existing projects: it shows you what changes first.
+into your existing projects: it shows you what changes first. What's new in each update is in
+[`CHANGELOG.md`](CHANGELOG.md).
 
 ## What's in here
 | | |
 |---|---|
+| `CHANGELOG.md` | What's new in each update |
 | `GUIDE.md` | What every new lead reads: setup and how to run the team |
 | `starter-kit/` | Copied into each new project: rules, safety hook, scripts, templates |
 | `newproject.zsh` | The `newproject` command |
