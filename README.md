@@ -34,7 +34,12 @@ the lead's setup steps are in [`GUIDE.md`](GUIDE.md).
 Start Claude in this folder and it becomes the projects manager. When a lead notices a mistake
 in how its team works, it reports it here. The manager proposes a fix, and once you say yes it
 applies it to the starter kit and to every project at once. It's also where you make changes
-across all projects, like giving every team a new tool or rule.
+across all projects, like giving every team a new tool or rule. Ask it "where is everything?"
+for a short overview of every project: where each stands, what's next and what's waiting on you.
+
+**For anything across all your projects, start Claude in `herdr-claude-kit`,** not in the
+projects folder above it. A session there has none of the manager's instructions, and a
+`CLAUDE.md` put there would be read by every project's lead as well.
 
 ## What you need
 - [Claude Code](https://claude.com/claude-code), signed in.
@@ -57,6 +62,31 @@ across all projects, like giving every team a new tool or rule.
 
 The kit is built for **Claude Code**. Herdr runs other agents too, but the kit's hook, agent
 launching and handoffs use Claude Code features.
+
+## Recommended: free research setup
+Claude's built-in web search and page reading are thin for real research. These five free tools
+give your leads and agents far better search, page reading, PDFs, papers, YouTube and Reddit, and
+the kit's `research` skill tells them which to use when, cheapest first. **Strongly recommended.**
+Run each line once in a terminal; `-s user` makes the tool work in every project.
+
+| Tool | What it adds | Install |
+|---|---|---|
+| **Exa** | The main web search | `claude mcp add -s user --transport http exa https://mcp.exa.ai/mcp` |
+| **Jina** | Reads any web page or PDF as clean text | `claude mcp add -s user --transport http jina https://mcp.jina.ai/v1` |
+| **Firecrawl** | Hard pages, papers, US law, code search and data records | `claude mcp add -s user --transport http firecrawl https://mcp.firecrawl.dev/v2/mcp-oauth` |
+| **youtube-transcript** | What's said in a YouTube video | `claude mcp add -s user youtube-transcript -- uvx --from git+https://github.com/jkawamoto/mcp-youtube-transcript mcp-youtube-transcript` |
+| **reddit** | Reddit posts and comments | `claude mcp add -s user reddit -- npx -y reddit-mcp-server` |
+
+- **Free, no cards:** Exa and Jina work with no account at a free rate limit. Firecrawl asks you
+  to sign in once in the browser; its free plan gives 1,000 credits a month, and the `research`
+  skill keeps use low. Optional: a free Exa or Jina account raises their limits.
+- **youtube-transcript** needs [`uv`](https://docs.astral.sh/uv); **reddit** needs Node (`npx`).
+  Without a Reddit login, reddit reads from a public archive of Reddit (most read tools work;
+  "hot" and "top" lists are limited).
+- **Check:** open a new terminal, run `claude mcp list`, and look for ✔ Connected next to each.
+- **For agents:** add them to `agent_tools` in each project's `.claude/roles.json` (GUIDE.md
+  Part 2b step 6). For reddit, add only its read tools: `mcp__reddit__get_*`,
+  `mcp__reddit__search_reddit`, `mcp__reddit__browse_subreddit`.
 
 ## Install
 ```sh
@@ -111,8 +141,9 @@ into your existing projects: it shows you what changes first.
 | `starter-kit/` | Copied into each new project: rules, safety hook, scripts, templates |
 | `newproject.zsh` | The `newproject` command |
 | `install.sh` | Setup |
-| `skills/` | `handoff`, `save-work`, `proofread`, `github-research` |
+| `skills/` | `research`, `github-research`, `handoff`, `save-work`, `proofread` |
 | `.claude/skills/kit-sync/` | How the manager applies a change to every project |
+| `.claude/skills/overview/` | The manager's read-only overview of all projects |
 | `scripts/check-public.sh` | Upload guard for your copy: stops pushes containing `local/` or your private words |
 | `CLAUDE.md` | The projects manager's instructions |
 

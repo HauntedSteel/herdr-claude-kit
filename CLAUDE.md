@@ -19,6 +19,8 @@ notes. It wins where it differs from `GUIDE.md`.
 - **Keep the guide and the kit honest.** When a change makes a sentence in `GUIDE.md`,
   `README.md` or the starter kit wrong, fix it in the same change.
 - **Answer "how do I…" questions** about the setup, from these files, not from memory.
+- **Give an overview of all projects** when asked: where each stands, what's next, what's waiting
+  on the user. Read-only, with the `overview` skill. The leads still run their own projects.
 
 ## Rules
 - **Propose before editing** the kit, the guide or any project. One proposal or question per
@@ -46,5 +48,6 @@ notes. It wins where it differs from `GUIDE.md`.
 | `install.sh` | Sets up the command, the skills, `local/` and the upload guard |
 | `skills/` | Shared skills, linked into `~/.claude/skills` by `install.sh` |
 | `.claude/skills/kit-sync/` | How to apply a kit change to every project, and the lead finder |
+| `.claude/skills/overview/` | The read-only overview of all projects, and its fact-gathering script |
 | `scripts/check-public.sh` | The upload guard |
 | `local/` | Private: the user's guide additions, private word list, notes |

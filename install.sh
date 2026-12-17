@@ -4,7 +4,8 @@
 # What it does:
 #   1. Checks the programs the kit needs (it installs nothing itself).
 #   2. Adds one line to your shell's startup file so the `newproject` command works.
-#   3. Links the kit's skills into ~/.claude/skills (an existing skill with the same name is left alone).
+#   3. Links the kit's skills, and your private ones in local/skills/, into ~/.claude/skills
+#      (an existing skill with the same name is left alone).
 #   4. Makes local/guide-additions.md and local/private-words.txt, your private files (never uploaded).
 #   5. Turns on a check that stops `git push` if anything private is about to be uploaded.
 set -u
@@ -43,7 +44,8 @@ done
 
 echo "3. Skills"
 mkdir -p "$HOME/.claude/skills"
-for s in "$KIT"/skills/*/; do
+for s in "$KIT"/skills/*/ "$KIT"/local/skills/*/; do
+  [ -d "$s" ] || continue
   s="${s%/}"; name="$(basename "$s")"; dest="$HOME/.claude/skills/$name"
   if [ -L "$dest" ] && [ "$(cd "$dest" && pwd -P)" = "$(cd "$s" && pwd -P)" ]; then ok "$name (linked)"
   elif [ -e "$dest" ] || [ -L "$dest" ]; then note "$name: you already have a skill with this name, left it alone"

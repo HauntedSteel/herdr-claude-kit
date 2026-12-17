@@ -130,7 +130,8 @@ the kit folder if it exists:** the user's own preferences and tools. It wins whe
    `"checkers"` in `.claude/roles.json` (replacing `xx-checker`): only their PASS lets work into
    `outbox/`.
    **Agent tools:** `"agent_tools"` in `.claude/roles.json` starts empty. Add the connectors
-   (MCP tools) the team needs, e.g. `"mcp__playwright__*"` for a browser. If the user's
+   (MCP tools) the team needs, e.g. `"mcp__playwright__*"` for a browser, and for research the
+   free research tools (README, "Recommended: free research setup"). If the user's
    `local/guide-additions.md` lists their team tools, use that list. Never the user's own
    accounts (mail, calendar, drive, shop).
 7. **Commit** ("project setup"), then fill in `claude-kit/HANDOFF.md` with your session name
@@ -185,6 +186,7 @@ Ideas that worked well:
 | **Python 3** | The safety hook and small scripts | |
 | **git** | The save history of every project | |
 | A browser tool for agents (e.g. Playwright MCP) | Checking pages, apps and live links | Recommended, not required. Add it to `agent_tools` in each project that needs it |
+| **Research tools**: Exa, Jina, Firecrawl, youtube-transcript, reddit (MCPs) | Search, page reading, PDFs, papers, law, YouTube and Reddit, through the `research` skill | Strongly recommended, all free: install steps in README, "Recommended: free research setup" |
 | **GitHub CLI** (`gh`) | The `github-research` skill | Optional |
 | **The user's own accounts** (mail, calendar, drive, shop, any connector) | Reading or changing the user's own data | The lead only, when the user asks. Never send, delete or change anything without their explicit OK. Blocked for agents by the hook (only `agent_tools` in `.claude/roles.json`) |
 | **Anything else** | Other installed plugins and connectors | Check what's actually connected with `claude mcp list` (the truth, not this table). Ask the user before using a tool that needs a login |
