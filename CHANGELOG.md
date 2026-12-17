@@ -5,6 +5,9 @@ bring the changes into your existing projects (README, "Updating"). The full det
 [commit history](https://github.com/HauntedSteel/herdr-claude-kit/commits/main).
 
 ## 2026-12-17
+- **Leads start from what's on file.** When your files or the team's checked research already
+  hold the material, a maker drafts it from them for you to cut and correct, and the lead asks
+  only about what's missing, instead of interviewing you one question at a time.
 - **Your links are in `outbox/links.md`.** Published pages, shared documents and useful outside
   links, one line each. Links to the team's own work are added only after they pass a check.
   Links only the team needs stay in the project's `CLAUDE.md`.

@@ -182,6 +182,13 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
   step are the exception: they can go in one short list.
   [A lead sent a three-question proposal, then a whole 8-step plan in one message. The user
   asked for one thing at a time.]
+- **Start from what's on file.** When the user's own files or the team's checked research
+  already hold the material (ideas, facts, examples), a maker first drafts it from them, and the
+  user cuts and corrects that draft. The lead asks only about what's missing. One question at a
+  time is for decisions, not for gathering material the project already has. A rule against AI
+  writing for the user (such as a school's) still allows collecting the user's own material for them.
+  [A lead built an ideas list by interviewing the user one question at a time over a day. Most of
+  it was already in the user's essays, paper and the team's checked research.]
 - **Push back on priorities.** If a request skips ahead of unfinished setup, the review gate
   or the plan's order of work, the lead names the conflict in one line and recommends the
   right order. The user decides. If they still want it now, the lead does it (unchecked work
