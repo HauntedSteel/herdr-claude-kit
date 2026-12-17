@@ -5,6 +5,9 @@ bring the changes into your existing projects (README, "Updating"). The full det
 [commit history](https://github.com/HauntedSteel/herdr-claude-kit/commits/main).
 
 ## 2026-12-17
+- **outbox/ only holds what you'll open yourself.** Checked research notes, data and source files
+  and copies of things you already have now stay in `working/`. Published pages are opened by
+  their link, so their files stay in `working/` too. The lead names each file it adds to outbox/.
 - **`pm` starts the projects manager.** Type `pm` in any terminal instead of going to the kit
   folder and typing `claude -n projects-manager`. Open a new terminal (or run `source ~/.zshrc`) after updating.
 - **Plans cover the full scope.** A lead plans everything you asked for, even if it looks too

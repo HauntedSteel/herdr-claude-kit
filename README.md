@@ -15,8 +15,9 @@ your projects folder/
 ## How a project works
 - **You plan with the lead first,** one question at a time. Nothing gets built until you say go.
 - **Every piece of work is a written brief** to one agent, and comes back as a result file.
-- **Nothing reaches you unchecked.** A checker reviews every draft, and only work with a passing
-  review goes to `outbox/`, your shelf. The safety hook enforces this against most slips: tools
+- **Nothing reaches you unchecked.** A checker reviews every draft. Only work with a passing
+  review, and only things you'll open yourself, go to `outbox/`, your shelf (team notes stay in
+  `working/`). The safety hook enforces this against most slips: tools
   that write through their own options (such as `pandoc -o` or a script) aren't seen, and it can't
   stop a lead that deliberately fakes a review.
 - **A safety hook** stops agents from changing files that aren't theirs, and blocks their

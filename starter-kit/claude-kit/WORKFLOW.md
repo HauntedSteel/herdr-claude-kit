@@ -54,7 +54,7 @@ Lessons from earlier projects are noted in brackets so you can see why a rule ex
 ```
 inbox/                                      things coming in; the lead files them into working/ (not in git)
 working/                                    everything in progress + reference material, in topic folders
-outbox/                                     the user's shelf: checked things they need to see or use
+outbox/                                     the user's shelf: checked things they will open themselves
 claude-kit/                                 the team's records and playbook (the user rarely needs it)
 claude-kit/tasks/NNN-short-name.md          brief, written by the lead
 claude-kit/tasks/NNN-short-name.result.md   result, written by the agent who did it
@@ -106,21 +106,28 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
   lead copies a file there only after the checker's PASS, and its STATUS line names the passing
   task (e.g. "copied refresher-v2.html to outbox/, passed in task 004"). If the user wants
   something before it's checked, the lead gives them its path in `working/` and says it's unchecked.
-  **outbox/ is where the user finds what they need.** Every passed thing they're asked to read,
-  choose from or use goes there automatically, options and drafts for a decision included, and
-  the lead says so in one line. Once something is no longer needed (e.g. the options not picked),
-  the lead takes it out of `outbox/`; its `working/` copy stays.
+  **outbox/ is only for what the user will open themselves.** Two tests, both needed: a checker
+  passed it, and the user will read, choose from or use it. Those things go there automatically,
+  options and drafts for a decision included, and the lead names each file it adds in one line.
+  Team reference stays in `working/` even when it passed a check: research notes, data and
+  source files, copies of things the user already has. Once something is no longer needed (e.g.
+  the options not picked), the lead takes it out of `outbox/`; its `working/` copy stays.
   [A lead put topic folders in the root, and the user asked why the paper wasn't in outbox/.]
   [Three passed mockups for a direction round stayed in working/. The user asked why they
   weren't put in outbox/ automatically.]
+  [outbox/ filled up with passed research notes, a dashboard's source files and copies of essays
+  the user had already sent. The user asked why: outbox/ is for things they look at.]
   [The user gave a Downloads path instead of dragging the file into inbox/.]
-- **Published links stay in step with outbox/** (if you publish pages, e.g. as claude.ai
-  Artifacts). A file only gets a published link once it is in `outbox/`. Whenever an `outbox/` copy that has a link is replaced, the
-  lead republishes it to the **same** link (publish with its `url`) in the same step, and checks
-  the publish result names that link and a new version. (No read-back by eye: the published page
-  adds its own wrapper, so a comparison would never match exactly.) The STATUS line says so (e.g.
-  "copied refresher-v2.html to outbox/, passed in task 003, republished to <link>"). Links are
-  listed in `CLAUDE.md` under "Project links", which the lead keeps current.
+- **Published pages are opened by their link** (if you publish pages, e.g. as claude.ai
+  Artifacts). The page's file stays in `working/`, not `outbox/`: the user opens the link, and
+  the lead gives it to them. A page is published only once a checker has passed that exact
+  version. Each new passed version is republished to the **same** link (publish with its `url`)
+  in the same step, and the lead checks the publish result names that link and a new version.
+  (No read-back by eye: the published page adds its own wrapper, so a comparison would never
+  match exactly.) The STATUS line says so (e.g. "published refresher-v2.html, passed in task 003,
+  to <link>"). Links are listed in `CLAUDE.md` under "Project links", each with the `working/`
+  file it comes from, which the lead keeps current.
+  [The user asked for a published page's file to be taken out of outbox/: they open the link.]
 - **Published pages** (if you publish pages). Before the first page, the lead copies
   `claude-kit/templates/page-rules.md` to `claude-kit/page-rules.md`: the rules every page must
   meet, plus room for this project's own. The page's brief says who will read it and what they
@@ -152,8 +159,8 @@ claude-kit/HANDOFF.md                       where things stand, for the next lea
    `outbox/` fails a later check (e.g. a re-check after the user spots something), the lead
    removes that copy straight away (the `working/` version stays) and tells the user in one line.
    It goes back in once it passes. An older version that passed stays (v2 stays while v3 fails).
-   If that work has a published link, the link still shows the failed version: the lead says
-   so in the same line, and republishes once the fixed version passes. Links are never deleted
+   If a published page fails a later check, its link still shows the failed version: the lead
+   says so in one line, and republishes once the fixed version passes. Links are never deleted
    without the user asking.
    [An unchecked page sat in outbox/ through a failed review and a full fix cycle. The user
    asked why v1 was still there.]

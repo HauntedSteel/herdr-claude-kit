@@ -27,12 +27,14 @@
 - `working/`: everything in progress, plus reference material, in topic folders. Versions are
   numbered (`<name>-v1` = what the user brought in, then `-v2` …, side by side):
   <Filled in from claude-kit/PLAN.md: each `working/<folder>/` and what belongs in it.>
-- `outbox/`: only the latest passed version of each thing, still numbered (e.g. `essay-v2.pdf`).
+- `outbox/`: only things the user will open themselves, latest passed version, still numbered
+  (e.g. `essay-v2.pdf`). Team reference (research notes, data and source files, copies of things
+  the user already has) stays in `working/`. Published pages are opened by their link (below).
   Empty until something is done.
 
 ## Project links
 <Every important link for this project, kept current by the lead:>
-- <outbox/ file, e.g. essay-v2.html> → <link> (last published <date>)
+- <page, e.g. refresher> → <link> (from `working/<folder>/refresher-v2.html`, last published <date>)
 - <other key links: dashboards, shared docs, source datasets>
 
 ## Tools available to the team

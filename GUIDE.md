@@ -103,8 +103,9 @@ the kit folder if it exists:** the user's own preferences and tools. It wins whe
      often one maker plus one checker is enough at first
    - **what "checked" means** for this project (the checker's standards)
    - the **folder layout**: which topic folders go inside `working/`. `inbox/` is for things
-     coming in, `outbox/` is the user's shelf for every checked thing they need to see or use
-     (options included), and the team's own files stay in `claude-kit/`
+     coming in, `outbox/` is the user's shelf for every checked thing they will open themselves
+     (options included; research notes and source files stay in `working/`), and the team's own
+     files stay in `claude-kit/`
    - which tools the team needs (Part 3 and the user's `local/guide-additions.md`). **Test each
      one before it goes into the plan:** with the user's OK, make one harmless read-only call
      (for example, list mail labels or calendars). A working read doesn't prove changes will

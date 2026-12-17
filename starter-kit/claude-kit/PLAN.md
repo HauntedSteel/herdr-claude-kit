@@ -27,7 +27,7 @@ Project prefix: `<xx>` (2–4 lowercase letters; every role but the lead starts 
 ├── inbox/          ← things coming in; the lead files them into working/
 ├── working/        ← everything in progress, plus reference material
 │   └── <folder>/   ← <what goes here>
-├── outbox/         ← the user's shelf: checked things they need to see or use
+├── outbox/         ← the user's shelf: checked things they will open themselves
 └── claude-kit/            ← plan, workflow, records, templates, tasks/
 ```
 
