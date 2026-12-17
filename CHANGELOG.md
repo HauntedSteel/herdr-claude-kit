@@ -5,6 +5,8 @@ bring the changes into your existing projects (README, "Updating"). The full det
 [commit history](https://github.com/HauntedSteel/herdr-claude-kit/commits/main).
 
 ## 2026-12-17
+- **Plans cover the full scope.** A lead plans everything you asked for, even if it looks too
+  big, and says so. Cutting scope is your decision, never the lead's.
 - **Better-looking, better-written pages.** For projects that publish pages: a new page-rules
   template (`claude-kit/templates/page-rules.md`); page makers use a design skill and a writing
   skill if one is installed (README lists two free ones); checkers flag pages that look generic

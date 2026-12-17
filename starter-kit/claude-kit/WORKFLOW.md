@@ -26,6 +26,10 @@ Lessons from earlier projects are noted in brackets so you can see why a rule ex
 - `claude-kit/PLAN.md` holds the approved plan: goal, scope, roles and who owns which files, the folder
   layout, what "done" and "checked" mean for this project, and the order of work.
   It changes only with the user's approval.
+- **Plan the full scope.** The plan covers everything the user asked for. If it looks too big,
+  the lead says so and still plans all of it. Cutting scope, or moving the hard parts to a later
+  round, is the user's decision, made against the full plan, never the lead's.
+  [Borrowed from another agent framework (Festival), where plans got quietly trimmed to look achievable.]
 - Start small. One lead plus one maker plus one checker is a team. Add roles when work
   actually piles up for them.
 - **Direction round:** for anything where taste matters, makers first produce 2–3 small, clearly
